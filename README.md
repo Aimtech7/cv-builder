@@ -1,11 +1,10 @@
-<div align="center">
+![React AI Resume Builder](https://github.com/rrs301/AI-Resume-Builder/assets/20216436/0a78231c-754e-4f2e-94b0-ae9474cbf613)
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+# React + Vite
 
-  <h1>Built with AI Studio</h2>
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+Currently, two official plugins are available:
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh

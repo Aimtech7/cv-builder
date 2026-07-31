@@ -1,0 +1,8 @@
+{
+  "name": "AI Resume Builder",
+  "description": "AI-powered resume builder and editor with smart content generation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
