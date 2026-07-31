@@ -13,7 +13,7 @@ import { ResumeInfoContext } from '@/context/ResumeInfoContext';
 import GlobalApi from '../../service/GlobalApi';
 import { useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Check, Sparkles, LayoutTemplate, ShieldCheck, Loader2 } from 'lucide-react';
+import { Check, Sparkles, LayoutTemplate, ShieldCheck, Loader2, Camera } from 'lucide-react';
 
 export default function TemplateSelectorModal({ open, onOpenChange }) {
   const { resumeInfo, setResumeInfo } = useContext(ResumeInfoContext);
@@ -28,6 +28,8 @@ export default function TemplateSelectorModal({ open, onOpenChange }) {
   const filteredTemplates =
     selectedCategory === 'All'
       ? TEMPLATES
+      : selectedCategory === 'With Photo'
+      ? TEMPLATES.filter((t) => t.supportsPhoto)
       : TEMPLATES.filter((t) => t.category === selectedCategory || t.tags.includes(selectedCategory));
 
   const handleApplyTemplate = () => {
@@ -155,6 +157,11 @@ export default function TemplateSelectorModal({ open, onOpenChange }) {
                     <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-semibold text-slate-600 dark:text-slate-400">
                       {tmpl.category}
                     </span>
+                    {tmpl.supportsPhoto && (
+                      <span className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-900/30 font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                        <Camera className="w-2.5 h-2.5" /> Photo
+                      </span>
+                    )}
                     {tmpl.isAtsFriendly && (
                       <span className="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-900/30 font-semibold text-blue-600 dark:text-blue-400">
                         ATS-Friendly

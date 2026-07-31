@@ -13,6 +13,10 @@ import {
   Pencil,
   AlertCircle,
   LayoutTemplate,
+  Share2,
+  Globe,
+  BarChart2,
+  Languages,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -46,6 +50,11 @@ import { calculateResumeCompletion } from '@/lib/resumeModel';
 import { useUser } from '@clerk/react';
 import { getTemplateById } from '@/templates/registry';
 
+import ShareResumeModal from '@/components/modals/ShareResumeModal';
+import PortfolioGeneratorModal from '@/components/modals/PortfolioGeneratorModal';
+import ResumeAnalyticsModal from '@/components/modals/ResumeAnalyticsModal';
+import TranslateResumeModal from '@/components/modals/TranslateResumeModal';
+
 function ResumeCardItem({ resume, refreshData }) {
   const navigate = useNavigate();
   const { user } = useUser();
@@ -55,6 +64,12 @@ function ResumeCardItem({ resume, refreshData }) {
   const [openRename, setOpenRename] = useState(false);
   const [newTitle, setNewTitle] = useState(resume?.title || '');
   const [loading, setLoading] = useState(false);
+
+  // New Modals State
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [portfolioModalOpen, setPortfolioModalOpen] = useState(false);
+  const [analyticsModalOpen, setAnalyticsModalOpen] = useState(false);
+  const [translateModalOpen, setTranslateModalOpen] = useState(false);
 
   const completion = calculateResumeCompletion(resume);
   const templateMeta = getTemplateById(resume?.templateId);
@@ -201,6 +216,18 @@ function ResumeCardItem({ resume, refreshData }) {
               <DropdownMenuItem onClick={() => navigate(`/my-resume/${resume.documentId}/view`)}>
                 <Eye className="h-3.5 w-3.5 mr-2" /> View / Download
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setShareModalOpen(true)}>
+                <Share2 className="h-3.5 w-3.5 mr-2 text-indigo-500" /> Share & Public Link
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setPortfolioModalOpen(true)}>
+                <Globe className="h-3.5 w-3.5 mr-2 text-emerald-500" /> Portfolio Website
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setAnalyticsModalOpen(true)}>
+                <BarChart2 className="h-3.5 w-3.5 mr-2 text-sky-500" /> Resume Analytics
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setTranslateModalOpen(true)}>
+                <Languages className="h-3.5 w-3.5 mr-2 text-purple-500" /> AI Translate
+              </DropdownMenuItem>
               <DropdownMenuItem onClick={onDuplicate} disabled={loading}>
                 <Copy className="h-3.5 w-3.5 mr-2" /> Duplicate
               </DropdownMenuItem>
@@ -276,6 +303,17 @@ function ResumeCardItem({ resume, refreshData }) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Feature Modals */}
+      <ShareResumeModal open={shareModalOpen} onOpenChange={setShareModalOpen} resume={resume} />
+      <PortfolioGeneratorModal open={portfolioModalOpen} onOpenChange={setPortfolioModalOpen} resume={resume} />
+      <ResumeAnalyticsModal open={analyticsModalOpen} onOpenChange={setAnalyticsModalOpen} resume={resume} />
+      <TranslateResumeModal
+        open={translateModalOpen}
+        onOpenChange={setTranslateModalOpen}
+        resume={resume}
+        onTranslated={() => refreshData && refreshData()}
+      />
     </div>
   );
 }

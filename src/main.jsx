@@ -12,6 +12,8 @@ import Dashboard from './dashboard/index.jsx';
 import EditResume from './dashboard/resume/[resumeId]/edit/index.jsx';
 import ViewResume from './my-resume/[resumeId]/view/index.jsx';
 import Pricing from './pages/Pricing.jsx';
+import Privacy from './pages/Privacy.jsx';
+import Terms from './pages/Terms.jsx';
 import Billing from './pages/Billing.jsx';
 import Onboarding from './pages/Onboarding.jsx';
 import Settings from './pages/Settings.jsx';
@@ -20,6 +22,8 @@ import AiTools from './pages/AiTools.jsx';
 import ComingSoon from './pages/ComingSoon.jsx';
 import NotFound from './pages/NotFound.jsx';
 import AuthDebugPage from './pages/debug/auth-debug.jsx';
+import PublicResumeView from './pages/public/PublicResumeView.jsx';
+import PortfolioView from './pages/public/PortfolioView.jsx';
 
 // Phase 6 Career Tools Pages
 import CareerDashboard from './pages/career/CareerDashboard.jsx';
@@ -33,6 +37,21 @@ import InterviewPrepDetail from './pages/career/InterviewPrepDetail.jsx';
 import ResumeMatchPage from './pages/career/ResumeMatchPage.jsx';
 import SkillGapPage from './pages/career/SkillGapPage.jsx';
 
+// Phase 7 Admin Platform Pages
+import AdminGuard from './components/AdminGuard.jsx';
+import AdminLayout from './layouts/AdminLayout.jsx';
+import AdminOverview from './pages/admin/AdminOverview.jsx';
+import AdminUsers from './pages/admin/AdminUsers.jsx';
+import AdminUserDetail from './pages/admin/AdminUserDetail.jsx';
+import AdminSubscriptions from './pages/admin/AdminSubscriptions.jsx';
+import AdminPayments from './pages/admin/AdminPayments.jsx';
+import AdminTemplates from './pages/admin/AdminTemplates.jsx';
+import AdminAi from './pages/admin/AdminAi.jsx';
+import AdminCareer from './pages/admin/AdminCareer.jsx';
+import AdminAnalytics from './pages/admin/AdminAnalytics.jsx';
+import AdminAuditLogs from './pages/admin/AdminAuditLogs.jsx';
+import AdminSettings from './pages/admin/AdminSettings.jsx';
+
 const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
 const router = createBrowserRouter([
@@ -43,6 +62,14 @@ const router = createBrowserRouter([
   {
     path: '/pricing',
     element: <Pricing />,
+  },
+  {
+    path: '/privacy',
+    element: <Privacy />,
+  },
+  {
+    path: '/terms',
+    element: <Terms />,
   },
   {
     path: '/auth/sign-in/*',
@@ -188,6 +215,35 @@ const router = createBrowserRouter([
         element: <Settings />,
       },
     ],
+  },
+  {
+    path: '/admin',
+    element: (
+      <AdminGuard>
+        <AdminLayout />
+      </AdminGuard>
+    ),
+    children: [
+      { path: '', element: <AdminOverview /> },
+      { path: 'users', element: <AdminUsers /> },
+      { path: 'users/:id', element: <AdminUserDetail /> },
+      { path: 'subscriptions', element: <AdminSubscriptions /> },
+      { path: 'payments', element: <AdminPayments /> },
+      { path: 'templates', element: <AdminTemplates /> },
+      { path: 'ai', element: <AdminAi /> },
+      { path: 'career', element: <AdminCareer /> },
+      { path: 'analytics', element: <AdminAnalytics /> },
+      { path: 'audit-logs', element: <AdminAuditLogs /> },
+      { path: 'settings', element: <AdminSettings /> },
+    ],
+  },
+  {
+    path: '/r/:slug',
+    element: <PublicResumeView />,
+  },
+  {
+    path: '/portfolio/:slug',
+    element: <PortfolioView />,
   },
   {
     path: '/my-resume/:resumeId/view',

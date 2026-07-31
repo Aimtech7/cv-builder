@@ -15,14 +15,18 @@ import {
   Target,
   MessageSquare,
 } from 'lucide-react';
-import { UserButton } from '@clerk/react';
+import { UserButton, useUser } from '@clerk/react';
 import APP_CONFIG from '@/config/appConfig';
 
 function SaaSLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const { user } = useUser();
 
-  const navGroups = [
+  const userEmail = user?.primaryEmailAddress?.emailAddress || user?.emailAddresses?.[0]?.emailAddress || '';
+  const isAdmin = userEmail === 'austinemakwaka254@gmail.com';
+
+  const baseNavGroups = [
     {
       group: 'RESUME',
       items: [
@@ -48,6 +52,18 @@ function SaaSLayout() {
       ],
     },
   ];
+
+  const navGroups = isAdmin
+    ? [
+        {
+          group: 'ADMINISTRATION',
+          items: [
+            { label: 'Admin Platform', path: '/admin', icon: ShieldCheck },
+          ],
+        },
+        ...baseNavGroups,
+      ]
+    : baseNavGroups;
 
   const isActive = (path) => {
     if (path === '/dashboard' && location.pathname === '/dashboard') return true;

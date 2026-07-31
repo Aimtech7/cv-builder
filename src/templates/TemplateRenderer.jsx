@@ -1,5 +1,5 @@
 import React from 'react';
-import { normalizeResumeData } from '@/lib/resumeModel';
+import { normalizeResumeData } from '../lib/resumeModel';
 import { getTemplateById } from './registry';
 
 export default function TemplateRenderer({

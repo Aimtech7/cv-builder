@@ -5,11 +5,14 @@ import GlobalApi from './../../service/GlobalApi';
 import BillingApi from '@/service/BillingApi';
 import ResumeCardItem from './components/ResumeCardItem';
 import { syncUserWithApp } from '@/lib/userSync';
-import { Sparkles, FileText, ShieldCheck, Zap, ArrowUpRight, AlertCircle, RefreshCw, CreditCard } from 'lucide-react';
+import { Sparkles, FileText, ShieldCheck, Zap, ArrowUpRight, AlertCircle, RefreshCw, CreditCard, Upload, Globe, FolderGit2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { PLAN_CONFIG } from '@/lib/billing/plans';
 import UpgradeModal from '@/components/custom/UpgradeModal';
+import ResumeImportModal from '@/components/modals/ResumeImportModal';
+import PortfolioGeneratorModal from '@/components/modals/PortfolioGeneratorModal';
+import GitHubImportModal from '@/components/modals/GitHubImportModal';
 
 function Dashboard() {
   const { user } = useUser();
@@ -20,6 +23,9 @@ function Dashboard() {
   const [syncStatus, setSyncStatus] = useState('idle'); // idle | syncing | success | error
   const [fetchError, setFetchError] = useState(null);
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [portfolioModalOpen, setPortfolioModalOpen] = useState(false);
+  const [githubModalOpen, setGithubModalOpen] = useState(false);
 
   const GetResumesList = useCallback(() => {
     setLoading(true);
@@ -80,6 +86,28 @@ function Dashboard() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
       
+      {/* Platform Administrator Notice Banner */}
+      {user?.primaryEmailAddress?.emailAddress === 'austinemakwaka254@gmail.com' && (
+        <div className="bg-slate-900 border border-indigo-500/40 p-4 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-slate-100 shadow-lg">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-indigo-600 text-white font-bold text-xs shrink-0">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-xs font-bold text-slate-100">Authorized Platform Administrator Account</p>
+              <p className="text-[11px] text-slate-400">
+                You are logged in as <strong>austinemakwaka254@gmail.com</strong>. Access user management, Paystack subscriptions, and system settings in the Admin Platform.
+              </p>
+            </div>
+          </div>
+          <Link to="/admin" className="shrink-0">
+            <Button size="sm" className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">
+              Open Admin Platform →
+            </Button>
+          </Link>
+        </div>
+      )}
+
       {/* User Sync or Fetch Error Banner */}
       {(syncStatus === 'error' || fetchError) && (
         <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/50 p-4 rounded-xl flex items-center justify-between text-amber-800 dark:text-amber-300">
@@ -157,10 +185,39 @@ function Dashboard() {
 
       {/* Main Resume Section */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
             <h2 className="font-bold text-xl text-slate-900 dark:text-slate-100">My Resumes</h2>
-            <p className="text-xs text-slate-500">Create, edit, and duplicate your professional AI resumes</p>
+            <p className="text-xs text-slate-500">Create, edit, import, and publish your professional AI resumes</p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setImportModalOpen(true)}
+              className="gap-1.5 text-xs font-semibold border-indigo-200 dark:border-indigo-900 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50"
+            >
+              <Upload className="h-3.5 w-3.5" /> Import PDF / DOCX
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setPortfolioModalOpen(true)}
+              className="gap-1.5 text-xs font-semibold border-emerald-200 dark:border-emerald-900 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50"
+            >
+              <Globe className="h-3.5 w-3.5" /> Portfolio Site Generator
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setGithubModalOpen(true)}
+              className="gap-1.5 text-xs font-semibold border-purple-200 dark:border-purple-900 text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/50"
+            >
+              <FolderGit2 className="h-3.5 w-3.5" /> Import GitHub
+            </Button>
           </div>
         </div>
 
@@ -246,6 +303,26 @@ function Dashboard() {
 
         </div>
       </div>
+
+      {/* Global Modals */}
+      <ResumeImportModal
+        open={importModalOpen}
+        onOpenChange={setImportModalOpen}
+        onSuccess={() => GetResumesList()}
+      />
+
+      <PortfolioGeneratorModal
+        open={portfolioModalOpen}
+        onOpenChange={setPortfolioModalOpen}
+        resumes={safeResumes}
+      />
+
+      <GitHubImportModal
+        open={githubModalOpen}
+        onOpenChange={setGithubModalOpen}
+        resumes={safeResumes}
+        onSaved={() => GetResumesList()}
+      />
 
     </div>
   );

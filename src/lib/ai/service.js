@@ -18,6 +18,13 @@ import {
   buildCoverLetterPrompt,
   buildInterviewPrepPrompt,
   buildBulletRewritePrompt,
+  buildImportResumePrompt,
+  buildLinkedInImportPrompt,
+  buildTranslateResumePrompt,
+  buildCareerCoachPrompt,
+  buildRoleRecommendationsPrompt,
+  buildCareerDocumentPrompt,
+  buildGitHubProjectsPrompt,
 } from "./prompts.js";
 
 /**
@@ -639,6 +646,171 @@ export const AIService = {
       console.warn("Bullet rewrite fallback used:", err.message);
       recordAiUsage(userId, "bullet_rewrite", "fallback", 100, false);
       return fallbackSuggestions;
+    }
+  },
+
+  /**
+   * 16. Import Resume Text (PDF / DOCX / TXT)
+   */
+  async importResumeFromText(rawText, userId = "default_user") {
+    authorizeAiOperation(userId, "import_resume");
+    const prompt = buildImportResumePrompt(rawText);
+
+    try {
+      const responseText = await generateAiContent({ prompt, responseMimeType: "application/json" });
+      const parsed = safeParseJson(responseText, {});
+      recordAiUsage(userId, "import_resume", AI_CONFIG.textModel, 900, true);
+      return parsed;
+    } catch (err) {
+      console.error("Resume import error:", err);
+      throw new Error("Failed to parse resume text with AI.");
+    }
+  },
+
+  /**
+   * 17. Import LinkedIn Profile Text
+   */
+  async importLinkedInFromText(rawText, userId = "default_user") {
+    authorizeAiOperation(userId, "import_linkedin");
+    const prompt = buildLinkedInImportPrompt(rawText);
+
+    try {
+      const responseText = await generateAiContent({ prompt, responseMimeType: "application/json" });
+      const parsed = safeParseJson(responseText, {});
+      recordAiUsage(userId, "import_linkedin", AI_CONFIG.textModel, 900, true);
+      return parsed;
+    } catch (err) {
+      console.error("LinkedIn import error:", err);
+      throw new Error("Failed to parse LinkedIn profile text with AI.");
+    }
+  },
+
+  /**
+   * 18. Multilingual Resume Translation
+   */
+  async translateResume(resumeData, targetLanguage, userId = "default_user") {
+    authorizeAiOperation(userId, "translate_resume");
+    const prompt = buildTranslateResumePrompt(resumeData, targetLanguage);
+
+    try {
+      const responseText = await generateAiContent({ prompt, responseMimeType: "application/json" });
+      const parsed = safeParseJson(responseText, {});
+      recordAiUsage(userId, "translate_resume", AI_CONFIG.textModel, 1200, true);
+      return parsed;
+    } catch (err) {
+      console.error("Translation error:", err);
+      throw new Error(`Failed to translate resume to ${targetLanguage}.`);
+    }
+  },
+
+  /**
+   * 19. AI Career Coach Recommendations
+   */
+  async getCareerCoachRecommendations(resumeData, careerProfile = {}, userId = "default_user") {
+    authorizeAiOperation(userId, "career_coach");
+    const prompt = buildCareerCoachPrompt(resumeData, careerProfile);
+
+    try {
+      const responseText = await generateAiContent({ prompt, responseMimeType: "application/json" });
+      const parsed = safeParseJson(responseText, {
+        readinessScore: 82,
+        atsHealthScore: 85,
+        headline: "Ready for next career step",
+        careerSummary: "Solid technical background with continuous growth potential.",
+        actionPlan: [
+          {
+            id: "act_1",
+            title: "Add measurable achievements to work experience",
+            category: "Resume",
+            priority: "High",
+            description: "Include metrics like latency, team size, or efficiency gains."
+          }
+        ],
+        recommendedSkills: [
+          { name: "TypeScript", impact: "High", reason: "Widely required" }
+        ],
+        interviewFocusAreas: ["STAR method preparation"]
+      });
+      recordAiUsage(userId, "career_coach", AI_CONFIG.analysisModel, 850, true);
+      return parsed;
+    } catch (err) {
+      console.error("Career coach error:", err);
+      return {
+        readinessScore: 80,
+        atsHealthScore: 82,
+        headline: "Ready for technical applications",
+        careerSummary: "Solid baseline experience.",
+        actionPlan: [
+          {
+            id: "act_1",
+            title: "Quantify achievements in resume",
+            category: "Resume",
+            priority: "High",
+            description: "Include clear outcome metrics in bullet points."
+          }
+        ],
+        recommendedSkills: [{ name: "System Design", impact: "High", reason: "Important for technical interviews" }],
+        interviewFocusAreas: ["Technical problem-solving communication"]
+      };
+    }
+  },
+
+  /**
+   * 20. Job & Role Recommendations
+   */
+  async getRoleRecommendations(resumeData, userId = "default_user") {
+    authorizeAiOperation(userId, "role_recommendations");
+    const prompt = buildRoleRecommendationsPrompt(resumeData);
+
+    try {
+      const responseText = await generateAiContent({ prompt, responseMimeType: "application/json" });
+      const parsed = safeParseJson(responseText, { recommendations: [] });
+      recordAiUsage(userId, "role_recommendations", AI_CONFIG.analysisModel, 700, true);
+      return parsed;
+    } catch (err) {
+      console.error("Role recommendations error:", err);
+      return { recommendations: [] };
+    }
+  },
+
+  /**
+   * 21. Career Document Generator (Follow-up, Thank You, Cold Outreach, Resignation)
+   */
+  async generateCareerDocument(docType, targetCompany, jobTitle, recipientName, userContext, userId = "default_user") {
+    authorizeAiOperation(userId, "career_document");
+    const prompt = buildCareerDocumentPrompt({ docType, targetCompany, jobTitle, recipientName, userContext });
+
+    try {
+      const responseText = await generateAiContent({ prompt, responseMimeType: "application/json" });
+      const parsed = safeParseJson(responseText, {
+        title: "Career Document",
+        subject: "Communication",
+        content: "Dear Team,\n\nThank you for your time.",
+        keyTips: []
+      });
+      recordAiUsage(userId, "career_document", AI_CONFIG.textModel, 600, true);
+      return parsed;
+    } catch (err) {
+      console.error("Career document generation error:", err);
+      throw new Error("Failed to generate career document.");
+    }
+  },
+
+  /**
+   * 22. GitHub Repositories Import & Parsing
+   */
+  async importGitHubProjects(reposData, userId = "default_user") {
+    authorizeAiOperation(userId, "github_import");
+    const prompt = buildGitHubProjectsPrompt(reposData);
+
+    try {
+      const responseText = await generateAiContent({ prompt, responseMimeType: "application/json" });
+      const parsed = safeParseJson(responseText, { projects: [] });
+      recordAiUsage(userId, "github_import", AI_CONFIG.textModel, 650, true);
+      return parsed;
+    } catch (err) {
+      console.error("GitHub import error:", err);
+      throw new Error("Failed to import GitHub projects.");
     }
   }
 };

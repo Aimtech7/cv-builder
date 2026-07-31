@@ -128,7 +128,6 @@ export function updateAppUserProfile(clerkUserId, updates) {
     if (index === -1) return null;
 
     // Security guard: Stripping client-side attempt to modify role
-    // eslint-disable-next-line no-unused-vars
     const { role, internalId, clerkUserId: cId, ...safeUpdates } = updates;
 
     const updatedUser = {

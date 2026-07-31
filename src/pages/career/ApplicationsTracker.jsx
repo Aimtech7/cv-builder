@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import AddApplicationModal from "@/components/career/AddApplicationModal";
+import CareerDocumentModal from "@/components/modals/CareerDocumentModal";
 import { toast } from "sonner";
 import {
   Briefcase,
@@ -37,6 +38,7 @@ export default function ApplicationsTracker() {
   const [viewMode, setViewMode] = useState("kanban"); // "kanban" | "list"
 
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [docModalOpen, setDocModalOpen] = useState(false);
   const [selectedApp, setSelectedApp] = useState(null);
 
   useEffect(() => {
@@ -132,6 +134,9 @@ export default function ApplicationsTracker() {
             </Button>
           </div>
 
+          <Button variant="outline" size="sm" onClick={() => setDocModalOpen(true)} className="gap-1.5 text-xs">
+            <FileText className="w-3.5 h-3.5 text-indigo-600" /> AI Email / Letter
+          </Button>
           <Button size="sm" onClick={() => { setSelectedApp(null); setAddModalOpen(true); }}>
             <Plus className="w-4 h-4 mr-1.5" /> Track Job
           </Button>
@@ -342,6 +347,8 @@ export default function ApplicationsTracker() {
         initialData={selectedApp}
         onSaved={loadApplications}
       />
+
+      <CareerDocumentModal open={docModalOpen} onOpenChange={setDocModalOpen} />
     </div>
   );
 }

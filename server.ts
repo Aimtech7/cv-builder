@@ -32,6 +32,28 @@ import {
   getUserActivities,
   logCareerActivity,
 } from "./src/lib/career/serverCareer.js";
+import {
+  checkIsAdmin,
+  requireAdminMiddleware,
+  getOverviewKpis,
+  getAdminUsers,
+  getAdminUserDetail,
+  setAdminUserStatus,
+  getAdminSubscriptions,
+  adjustAdminUserSubscription,
+  getAdminPayments,
+  getAdminTemplates,
+  updateAdminTemplate,
+  getAdminAiAnalytics,
+  setAdminAiQuotas,
+  getAdminCareerAnalytics,
+  getAdminSettings,
+  updateAdminSettings,
+  updateAdminFeatureFlags,
+  getAdminAuditLogs,
+  exportAdminData,
+  getAuthorizedAdminEmail,
+} from "./src/lib/admin/serverAdmin.js";
 
 let currentDirname = process.cwd();
 try {
@@ -46,7 +68,64 @@ try {
 const app = express();
 const PORT = 3000;
 
-app.use(express.json());
+app.use(express.json({ limit: '2mb' }));
+
+// Production Security Headers
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-XSS-Protection", "1; mode=block");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  next();
+});
+
+// Sliding-Window Rate Limiting Middleware
+const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
+
+function createRateLimiter(maxRequests: number, windowMs: number) {
+  return (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    const ip = (req.headers["x-forwarded-for"]?.toString() || req.socket.remoteAddress || "global").split(',')[0].trim();
+    const key = `${req.path}:${ip}`;
+    const now = Date.now();
+    const record = rateLimitMap.get(key);
+
+    if (!record || now > record.resetTime) {
+      rateLimitMap.set(key, { count: 1, resetTime: now + windowMs });
+      return next();
+    }
+
+    if (record.count >= maxRequests) {
+      return res.status(429).json({
+        success: false,
+        error: "Rate limit exceeded. Please wait a moment before trying again.",
+      });
+    }
+
+    record.count += 1;
+    next();
+  };
+}
+
+const aiRateLimiter = createRateLimiter(30, 60 * 1000); // 30 requests per minute
+const billingRateLimiter = createRateLimiter(15, 60 * 1000); // 15 requests per minute
+
+// Health Check Endpoint
+app.get("/api/health", (req, res) => {
+  return res.json({
+    status: "healthy",
+    environment: process.env.NODE_ENV || "development",
+    timestamp: new Date().toISOString(),
+    version: "1.0.0",
+    uptimeSeconds: Math.floor(process.uptime()),
+    services: {
+      geminiApiConfigured: !!process.env.GEMINI_API_KEY,
+      paystackConfigured: !!process.env.PAYSTACK_SECRET_KEY,
+      clerkConfigured: !!(process.env.VITE_CLERK_PUBLISHABLE_KEY || process.env.CLERK_SECRET_KEY),
+      adminConfigured: true,
+      adminEmail: getAuthorizedAdminEmail(),
+    },
+  });
+});
 
 // Server-Side Paystack SaaS Billing Endpoints (Phase 5)
 
@@ -60,7 +139,7 @@ app.get("/api/billing/subscription", (req, res) => {
   return res.json({ success: true, subscription });
 });
 
-app.post("/api/billing/initialize", async (req, res) => {
+app.post("/api/billing/initialize", billingRateLimiter, async (req, res) => {
   try {
     const { userId, userEmail, planId, billingInterval } = req.body;
     const result = await initializeTransaction({ userId, userEmail, planId, billingInterval });
@@ -71,7 +150,7 @@ app.post("/api/billing/initialize", async (req, res) => {
   }
 });
 
-app.post("/api/billing/verify", async (req, res) => {
+app.post("/api/billing/verify", billingRateLimiter, async (req, res) => {
   try {
     const { reference, userId } = req.body;
     const result = await verifyTransaction({ reference, userId });
@@ -109,9 +188,220 @@ app.post("/api/billing/webhook", async (req, res) => {
   }
 });
 
+// ==========================================
+// Phase 7: Server-Side Admin Platform Endpoints
+// ==========================================
+
+// Public Auth Check route to verify if an email is authorized as platform administrator
+app.get("/api/admin/check-auth", (req, res) => {
+  const email = (req.query.email as string || req.query.userEmail as string || "").trim();
+  const isAdmin = checkIsAdmin(email);
+  return res.json({
+    success: true,
+    isAdmin,
+    authorizedAdminEmail: getAuthorizedAdminEmail(),
+  });
+});
+
+// Admin Overview KPIs
+app.get("/api/admin/overview", requireAdminMiddleware, (req, res) => {
+  try {
+    const data = getOverviewKpis(req.query.dateRange as string);
+    return res.json({ success: true, data });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Admin Users Management
+app.get("/api/admin/users", requireAdminMiddleware, (req, res) => {
+  try {
+    const search = (req.query.search as string) || "";
+    const status = (req.query.status as string) || "ALL";
+    const plan = (req.query.plan as string) || "ALL";
+    const page = parseInt((req.query.page as string) || "1", 10);
+    const limit = parseInt((req.query.limit as string) || "10", 10);
+
+    const data = getAdminUsers({ search, status, plan, page, limit });
+    return res.json({ success: true, data });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.get("/api/admin/users/:id", requireAdminMiddleware, (req, res) => {
+  try {
+    const data = getAdminUserDetail(req.params.id);
+    return res.json({ success: true, data });
+  } catch (err) {
+    return res.status(404).json({ success: false, error: err.message });
+  }
+});
+
+app.post("/api/admin/users/:id/status", requireAdminMiddleware, (req, res) => {
+  try {
+    const { status, reason } = req.body;
+    const adminEmail = (req as any).adminEmail || getAuthorizedAdminEmail();
+    const result = setAdminUserStatus(req.params.id, status, reason, adminEmail);
+    return res.json({ success: true, data: result });
+  } catch (err) {
+    return res.status(400).json({ success: false, error: err.message });
+  }
+});
+
+// Admin Subscriptions Management
+app.get("/api/admin/subscriptions", requireAdminMiddleware, (req, res) => {
+  try {
+    const search = (req.query.search as string) || "";
+    const plan = (req.query.plan as string) || "ALL";
+    const status = (req.query.status as string) || "ALL";
+    const page = parseInt((req.query.page as string) || "1", 10);
+    const limit = parseInt((req.query.limit as string) || "10", 10);
+
+    const data = getAdminSubscriptions({ search, plan, status, page, limit });
+    return res.json({ success: true, data });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post("/api/admin/subscriptions/adjust", requireAdminMiddleware, (req, res) => {
+  try {
+    const { userId, newPlanId, reason } = req.body;
+    const adminEmail = (req as any).adminEmail || getAuthorizedAdminEmail();
+    const data = adjustAdminUserSubscription(userId, newPlanId, reason, adminEmail);
+    return res.json({ success: true, data });
+  } catch (err) {
+    return res.status(400).json({ success: false, error: err.message });
+  }
+});
+
+// Admin Payments Monitoring
+app.get("/api/admin/payments", requireAdminMiddleware, (req, res) => {
+  try {
+    const search = (req.query.search as string) || "";
+    const status = (req.query.status as string) || "ALL";
+    const page = parseInt((req.query.page as string) || "1", 10);
+    const limit = parseInt((req.query.limit as string) || "10", 10);
+
+    const data = getAdminPayments({ search, status, page, limit });
+    return res.json({ success: true, data });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Admin Templates Management
+app.get("/api/admin/templates", requireAdminMiddleware, (req, res) => {
+  try {
+    const data = getAdminTemplates();
+    return res.json({ success: true, data });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post("/api/admin/templates/:id", requireAdminMiddleware, (req, res) => {
+  try {
+    const adminEmail = (req as any).adminEmail || getAuthorizedAdminEmail();
+    const data = updateAdminTemplate(req.params.id, req.body, adminEmail);
+    return res.json({ success: true, data });
+  } catch (err) {
+    return res.status(400).json({ success: false, error: err.message });
+  }
+});
+
+// Admin AI Usage Analytics & Quotas
+app.get("/api/admin/ai", requireAdminMiddleware, (req, res) => {
+  try {
+    const data = getAdminAiAnalytics();
+    return res.json({ success: true, data });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post("/api/admin/ai/quotas", requireAdminMiddleware, (req, res) => {
+  try {
+    const adminEmail = (req as any).adminEmail || getAuthorizedAdminEmail();
+    const data = setAdminAiQuotas(req.body, adminEmail);
+    return res.json({ success: true, data });
+  } catch (err) {
+    return res.status(400).json({ success: false, error: err.message });
+  }
+});
+
+// Admin Career Tools Analytics
+app.get("/api/admin/career", requireAdminMiddleware, (req, res) => {
+  try {
+    const data = getAdminCareerAnalytics();
+    return res.json({ success: true, data });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Admin System Settings & Feature Flags
+app.get("/api/admin/settings", requireAdminMiddleware, (req, res) => {
+  try {
+    const data = getAdminSettings();
+    return res.json({ success: true, data });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post("/api/admin/settings", requireAdminMiddleware, (req, res) => {
+  try {
+    const adminEmail = (req as any).adminEmail || getAuthorizedAdminEmail();
+    const data = updateAdminSettings(req.body, adminEmail);
+    return res.json({ success: true, data });
+  } catch (err) {
+    return res.status(400).json({ success: false, error: err.message });
+  }
+});
+
+app.post("/api/admin/feature-flags", requireAdminMiddleware, (req, res) => {
+  try {
+    const adminEmail = (req as any).adminEmail || getAuthorizedAdminEmail();
+    const data = updateAdminFeatureFlags(req.body, adminEmail);
+    return res.json({ success: true, data });
+  } catch (err) {
+    return res.status(400).json({ success: false, error: err.message });
+  }
+});
+
+// Admin Audit Logs
+app.get("/api/admin/audit-logs", requireAdminMiddleware, (req, res) => {
+  try {
+    const action = (req.query.action as string) || "ALL";
+    const search = (req.query.search as string) || "";
+    const page = parseInt((req.query.page as string) || "1", 10);
+    const limit = parseInt((req.query.limit as string) || "15", 10);
+
+    const data = getAdminAuditLogs({ action, search, page, limit });
+    return res.json({ success: true, data });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Admin Data Export (CSV)
+app.get("/api/admin/export", requireAdminMiddleware, (req, res) => {
+  try {
+    const type = (req.query.type as string) || "users";
+    const csvData = exportAdminData(type);
+    res.setHeader("Content-Type", "text/csv");
+    res.setHeader("Content-Disposition", `attachment; filename="admin_export_${type}_${Date.now()}.csv"`);
+    return res.status(200).send(csvData);
+  } catch (err) {
+    return res.status(400).json({ success: false, error: err.message });
+  }
+});
+
 // Comprehensive Server-Side AI Endpoints (Phase 4)
 
-app.post("/api/ai/generate-summary", async (req, res) => {
+app.post("/api/ai/generate-summary", aiRateLimiter, async (req, res) => {
   try {
     const { resumeData, targetJobTitle, userId } = req.body;
     const result = await AIService.generateSummary(resumeData, targetJobTitle, userId || "default_user");
@@ -122,7 +412,7 @@ app.post("/api/ai/generate-summary", async (req, res) => {
   }
 });
 
-app.post("/api/ai/improve-experience", async (req, res) => {
+app.post("/api/ai/improve-experience", aiRateLimiter, async (req, res) => {
   try {
     const { positionTitle, companyName, workSummary, userId } = req.body;
     const result = await AIService.improveExperience(positionTitle, companyName, workSummary, userId || "default_user");
@@ -133,7 +423,7 @@ app.post("/api/ai/improve-experience", async (req, res) => {
   }
 });
 
-app.post("/api/ai/generate-bullets", async (req, res) => {
+app.post("/api/ai/generate-bullets", aiRateLimiter, async (req, res) => {
   try {
     const { jobTitle, company, rawDetails, userId } = req.body;
     const result = await AIService.generateBullets(jobTitle, company, rawDetails, userId || "default_user");
@@ -279,6 +569,117 @@ app.post("/api/ai/generate-interview-prep", async (req, res) => {
   } catch (err) {
     console.error("API /api/ai/generate-interview-prep error:", err);
     return res.status(500).json({ success: false, error: err.message || "Failed to generate interview prep" });
+  }
+});
+
+// Post-Launch Feature Enhancements Endpoints
+
+app.post("/api/ai/import-resume", aiRateLimiter, async (req, res) => {
+  try {
+    const { rawText, userId } = req.body;
+    if (!rawText || !rawText.trim()) {
+      return res.status(400).json({ success: false, error: "Resume text is required" });
+    }
+    const result = await AIService.importResumeFromText(rawText, userId || "default_user");
+    return res.json({ success: true, data: result });
+  } catch (err) {
+    console.error("API /api/ai/import-resume error:", err);
+    return res.status(500).json({ success: false, error: err.message || "Failed to import resume" });
+  }
+});
+
+app.post("/api/ai/import-linkedin", aiRateLimiter, async (req, res) => {
+  try {
+    const { rawText, userId } = req.body;
+    if (!rawText || !rawText.trim()) {
+      return res.status(400).json({ success: false, error: "LinkedIn profile text is required" });
+    }
+    const result = await AIService.importLinkedInFromText(rawText, userId || "default_user");
+    return res.json({ success: true, data: result });
+  } catch (err) {
+    console.error("API /api/ai/import-linkedin error:", err);
+    return res.status(500).json({ success: false, error: err.message || "Failed to import LinkedIn profile" });
+  }
+});
+
+app.post("/api/ai/translate-resume", aiRateLimiter, async (req, res) => {
+  try {
+    const { resumeData, targetLanguage, userId } = req.body;
+    if (!resumeData || !targetLanguage) {
+      return res.status(400).json({ success: false, error: "Resume data and target language are required" });
+    }
+    const result = await AIService.translateResume(resumeData, targetLanguage, userId || "default_user");
+    return res.json({ success: true, data: result });
+  } catch (err) {
+    console.error("API /api/ai/translate-resume error:", err);
+    return res.status(500).json({ success: false, error: err.message || "Failed to translate resume" });
+  }
+});
+
+app.post("/api/career/coach-recommendations", aiRateLimiter, async (req, res) => {
+  try {
+    const { resumeData, careerProfile, userId } = req.body;
+    const result = await AIService.getCareerCoachRecommendations(resumeData, careerProfile, userId || "default_user");
+    return res.json({ success: true, data: result });
+  } catch (err) {
+    console.error("API /api/career/coach-recommendations error:", err);
+    return res.status(500).json({ success: false, error: err.message || "Failed to fetch coach recommendations" });
+  }
+});
+
+app.post("/api/career/role-recommendations", aiRateLimiter, async (req, res) => {
+  try {
+    const { resumeData, userId } = req.body;
+    const result = await AIService.getRoleRecommendations(resumeData, userId || "default_user");
+    return res.json({ success: true, data: result });
+  } catch (err) {
+    console.error("API /api/career/role-recommendations error:", err);
+    return res.status(500).json({ success: false, error: err.message || "Failed to fetch role recommendations" });
+  }
+});
+
+app.post("/api/ai/generate-career-document", aiRateLimiter, async (req, res) => {
+  try {
+    const { docType, targetCompany, jobTitle, recipientName, userContext, userId } = req.body;
+    const result = await AIService.generateCareerDocument(docType, targetCompany, jobTitle, recipientName, userContext, userId || "default_user");
+    return res.json({ success: true, data: result });
+  } catch (err) {
+    console.error("API /api/ai/generate-career-document error:", err);
+    return res.status(500).json({ success: false, error: err.message || "Failed to generate document" });
+  }
+});
+
+app.post("/api/github/import-user-repos", async (req, res) => {
+  try {
+    const { username, reposData, userId } = req.body;
+    let reposToParse = reposData;
+
+    if (!reposToParse && username) {
+      const ghRes = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=10`, {
+        headers: { 'User-Agent': 'AI-CV-Builder-App' }
+      });
+      if (!ghRes.ok) {
+        return res.status(400).json({ success: false, error: `GitHub user '${username}' not found or no public repos.` });
+      }
+      const rawRepos = await ghRes.json();
+      reposToParse = rawRepos.map((r: any) => ({
+        name: r.name,
+        description: r.description,
+        language: r.language,
+        stars: r.stargazers_count,
+        url: r.html_url,
+      }));
+    }
+
+    if (!reposToParse || !reposToParse.length) {
+      return res.status(400).json({ success: false, error: "No repository data found to import." });
+    }
+
+    const result = await AIService.importGitHubProjects(reposToParse, userId || "default_user");
+    return res.json({ success: true, data: result });
+  } catch (err) {
+    console.error("API /api/github/import-user-repos error:", err);
+    return res.status(500).json({ success: false, error: err.message || "Failed to import GitHub repositories" });
   }
 });
 

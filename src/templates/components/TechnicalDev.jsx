@@ -1,5 +1,5 @@
 import React from 'react';
-import { normalizeResumeData } from '@/lib/resumeModel';
+import { normalizeResumeData } from '../../lib/resumeModel';
 import { formatResumeDate, SafeHtml, hasSectionContent, getFontFamilyClass } from '../utils/TemplateHelpers';
 import { Terminal, Github, Globe, Mail } from 'lucide-react';
 

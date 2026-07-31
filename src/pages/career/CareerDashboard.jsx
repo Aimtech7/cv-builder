@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import AddApplicationModal from "@/components/career/AddApplicationModal";
 import CareerProfileModal from "@/components/career/CareerProfileModal";
+import CareerCoachPage from "./CareerCoachPage";
+import RoleRecommendationsPage from "./RoleRecommendationsPage";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   Briefcase,
   FileText,
@@ -128,222 +131,238 @@ export default function CareerDashboard() {
         </Card>
       )}
 
-      {/* KPI Stats Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card>
-          <CardContent className="p-5 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-muted-foreground">Active Applications</p>
-              <p className="text-2xl font-bold mt-1">{activeAppsCount}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">In active pipeline</p>
-            </div>
-            <div className="p-3 bg-blue-50 dark:bg-blue-950/40 text-blue-600 rounded-xl">
-              <Briefcase className="w-6 h-6" />
-            </div>
-          </CardContent>
-        </Card>
+      {/* Tabs Bar */}
+      <Tabs defaultValue="overview" className="space-y-6">
+        <TabsList className="grid grid-cols-3 max-w-md">
+          <TabsTrigger value="overview">Pipeline Overview</TabsTrigger>
+          <TabsTrigger value="coach">AI Career Coach</TabsTrigger>
+          <TabsTrigger value="roles">Role Recommendations</TabsTrigger>
+        </TabsList>
 
-        <Card>
-          <CardContent className="p-5 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-muted-foreground">Interviews</p>
-              <p className="text-2xl font-bold mt-1">{interviewsCount}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Scheduled or active</p>
-            </div>
-            <div className="p-3 bg-amber-50 dark:bg-amber-950/40 text-amber-600 rounded-xl">
-              <MessageSquare className="w-6 h-6" />
-            </div>
-          </CardContent>
-        </Card>
+        <TabsContent value="overview" className="space-y-8">
+          {/* KPI Stats Grid */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <Card>
+              <CardContent className="p-5 flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">Active Applications</p>
+                  <p className="text-2xl font-bold mt-1">{activeAppsCount}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">In active pipeline</p>
+                </div>
+                <div className="p-3 bg-blue-50 dark:bg-blue-950/40 text-blue-600 rounded-xl">
+                  <Briefcase className="w-6 h-6" />
+                </div>
+              </CardContent>
+            </Card>
 
-        <Card>
-          <CardContent className="p-5 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-muted-foreground">Job Offers</p>
-              <p className="text-2xl font-bold mt-1">{offersCount}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Offers & accepts</p>
-            </div>
-            <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 rounded-xl">
-              <TrendingUp className="w-6 h-6" />
-            </div>
-          </CardContent>
-        </Card>
+            <Card>
+              <CardContent className="p-5 flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">Interviews</p>
+                  <p className="text-2xl font-bold mt-1">{interviewsCount}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">Scheduled or active</p>
+                </div>
+                <div className="p-3 bg-amber-50 dark:bg-amber-950/40 text-amber-600 rounded-xl">
+                  <MessageSquare className="w-6 h-6" />
+                </div>
+              </CardContent>
+            </Card>
 
-        <Card>
-          <CardContent className="p-5 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-muted-foreground">Cover Letters</p>
-              <p className="text-2xl font-bold mt-1">{coverLetters.length}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Tailored documents</p>
-            </div>
-            <div className="p-3 bg-purple-50 dark:bg-purple-950/40 text-purple-600 rounded-xl">
-              <FileText className="w-6 h-6" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+            <Card>
+              <CardContent className="p-5 flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">Job Offers</p>
+                  <p className="text-2xl font-bold mt-1">{offersCount}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">Offers & accepts</p>
+                </div>
+                <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 rounded-xl">
+                  <TrendingUp className="w-6 h-6" />
+                </div>
+              </CardContent>
+            </Card>
 
-      {/* Action Shortcut Banners */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Link to="/dashboard/applications" className="group">
-          <Card className="h-full hover:border-primary/50 transition-all cursor-pointer">
-            <CardContent className="p-5 flex items-start gap-3">
-              <div className="p-2.5 rounded-lg bg-primary/10 text-primary">
-                <Briefcase className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-sm group-hover:text-primary transition-colors flex items-center gap-1">
-                  Application Tracker <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                </h3>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Kanban pipeline view for tracking status, deadlines, and requirements.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        </Link>
-
-        <Link to="/dashboard/cover-letters" className="group">
-          <Card className="h-full hover:border-primary/50 transition-all cursor-pointer">
-            <CardContent className="p-5 flex items-start gap-3">
-              <div className="p-2.5 rounded-lg bg-purple-500/10 text-purple-600">
-                <FileText className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-sm group-hover:text-primary transition-colors flex items-center gap-1">
-                  Cover Letter Builder <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                </h3>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Draft grounded cover letters tailored to target job descriptions.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        </Link>
-
-        <Link to="/dashboard/interview-prep" className="group">
-          <Card className="h-full hover:border-primary/50 transition-all cursor-pointer">
-            <CardContent className="p-5 flex items-start gap-3">
-              <div className="p-2.5 rounded-lg bg-amber-500/10 text-amber-600">
-                <Sparkles className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-sm group-hover:text-primary transition-colors flex items-center gap-1">
-                  Interview Preparation <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                </h3>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Practice STAR questions tailored to candidate resume and job roles.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        </Link>
-      </div>
-
-      {/* Applications List & Recent Activity Split */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Left Column: Recent Applications */}
-        <div className="lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold tracking-tight">Recent Applications</h2>
-            <Button variant="ghost" size="sm" asChild>
-              <Link to="/dashboard/applications" className="text-xs">
-                View All ({applications.length}) <ChevronRight className="w-3 h-3 ml-1" />
-              </Link>
-            </Button>
+            <Card>
+              <CardContent className="p-5 flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">Cover Letters</p>
+                  <p className="text-2xl font-bold mt-1">{coverLetters.length}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">Tailored documents</p>
+                </div>
+                <div className="p-3 bg-purple-50 dark:bg-purple-950/40 text-purple-600 rounded-xl">
+                  <FileText className="w-6 h-6" />
+                </div>
+              </CardContent>
+            </Card>
           </div>
 
-          {applications.length === 0 ? (
-            <Card className="border-dashed p-8 text-center space-y-3">
-              <div className="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto">
-                <Briefcase className="w-6 h-6" />
+          {/* Action Shortcut Banners */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Link to="/dashboard/applications" className="group">
+              <Card className="h-full hover:border-primary/50 transition-all cursor-pointer">
+                <CardContent className="p-5 flex items-start gap-3">
+                  <div className="p-2.5 rounded-lg bg-primary/10 text-primary">
+                    <Briefcase className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-sm group-hover:text-primary transition-colors flex items-center gap-1">
+                      Application Tracker <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </h3>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Kanban pipeline view for tracking status, deadlines, and requirements.
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+
+            <Link to="/dashboard/cover-letters" className="group">
+              <Card className="h-full hover:border-primary/50 transition-all cursor-pointer">
+                <CardContent className="p-5 flex items-start gap-3">
+                  <div className="p-2.5 rounded-lg bg-purple-500/10 text-purple-600">
+                    <FileText className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-sm group-hover:text-primary transition-colors flex items-center gap-1">
+                      Cover Letter Builder <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </h3>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Draft grounded cover letters tailored to target job descriptions.
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+
+            <Link to="/dashboard/interview-prep" className="group">
+              <Card className="h-full hover:border-primary/50 transition-all cursor-pointer">
+                <CardContent className="p-5 flex items-start gap-3">
+                  <div className="p-2.5 rounded-lg bg-amber-500/10 text-amber-600">
+                    <Sparkles className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-sm group-hover:text-primary transition-colors flex items-center gap-1">
+                      Interview Preparation <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </h3>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Practice STAR questions tailored to candidate resume and job roles.
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+          </div>
+
+          {/* Applications List & Recent Activity Split */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold tracking-tight">Recent Applications</h2>
+                <Button variant="ghost" size="sm" asChild>
+                  <Link to="/dashboard/applications" className="text-xs">
+                    View All ({applications.length}) <ChevronRight className="w-3 h-3 ml-1" />
+                  </Link>
+                </Button>
               </div>
-              <h3 className="font-semibold text-base">No Applications Tracked Yet</h3>
-              <p className="text-xs text-muted-foreground max-w-md mx-auto">
-                Start by adding target job postings. You can tailor resumes, generate cover letters, and track interview progress for each position.
-              </p>
-              <Button size="sm" onClick={() => setAddAppModalOpen(true)}>
-                <Plus className="w-4 h-4 mr-1.5" /> Track First Application
-              </Button>
-            </Card>
-          ) : (
-            <div className="space-y-3">
-              {applications.slice(0, 5).map((app) => {
-                const statusMeta = APPLICATION_STATUSES.find((s) => s.id === app.status) || APPLICATION_STATUSES[0];
-                return (
-                  <Card key={app.id} className="hover:border-primary/40 transition-colors">
-                    <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className={`px-2 py-0.5 text-xs font-medium rounded-md border ${statusMeta.color}`}>
-                            {statusMeta.label}
-                          </span>
-                          <span className="text-xs text-muted-foreground">{app.workMode}</span>
-                        </div>
-                        <h3 className="font-semibold text-base">
-                          <Link to={`/dashboard/applications/${app.id}`} className="hover:underline">
-                            {app.jobTitle}
-                          </Link>
-                        </h3>
-                        <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                          <Building className="w-3.5 h-3.5" /> {app.company}
-                          {app.location && <span>• {app.location}</span>}
-                        </p>
-                      </div>
 
-                      <div className="flex items-center gap-2">
-                        <Button variant="outline" size="sm" asChild>
-                          <Link to={`/dashboard/applications/${app.id}/tailor`}>
-                            <Sparkles className="w-3.5 h-3.5 mr-1 text-primary" /> Tailor
-                          </Link>
-                        </Button>
-                        <Button size="sm" variant="secondary" asChild>
-                          <Link to={`/dashboard/applications/${app.id}`}>Details</Link>
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Right Column: Career Activity Stream */}
-        <div className="space-y-4">
-          <h2 className="text-lg font-bold tracking-tight">Recent Activity</h2>
-
-          <Card>
-            <CardContent className="p-4">
-              {activities.length === 0 ? (
-                <p className="text-xs text-muted-foreground text-center py-6">
-                  No recent activity logged yet.
-                </p>
+              {applications.length === 0 ? (
+                <Card className="border-dashed p-8 text-center space-y-3">
+                  <div className="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto">
+                    <Briefcase className="w-6 h-6" />
+                  </div>
+                  <h3 className="font-semibold text-base">No Applications Tracked Yet</h3>
+                  <p className="text-xs text-muted-foreground max-w-md mx-auto">
+                    Start by adding target job postings. You can tailor resumes, generate cover letters, and track interview progress for each position.
+                  </p>
+                  <Button size="sm" onClick={() => setAddAppModalOpen(true)}>
+                    <Plus className="w-4 h-4 mr-1.5" /> Track First Application
+                  </Button>
+                </Card>
               ) : (
-                <div className="space-y-4">
-                  {activities.slice(0, 6).map((act) => (
-                    <div key={act.id} className="flex items-start gap-3 text-xs pb-3 border-b last:border-0 last:pb-0">
-                      <div className="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0" />
-                      <div>
-                        <p className="font-semibold text-foreground">{act.title}</p>
-                        {act.description && <p className="text-muted-foreground mt-0.5">{act.description}</p>}
-                        <p className="text-[10px] text-muted-foreground mt-1">
-                          {new Date(act.timestamp).toLocaleDateString(undefined, {
-                            month: "short",
-                            day: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
+                <div className="space-y-3">
+                  {applications.slice(0, 5).map((app) => {
+                    const statusMeta = APPLICATION_STATUSES.find((s) => s.id === app.status) || APPLICATION_STATUSES[0];
+                    return (
+                      <Card key={app.id} className="hover:border-primary/40 transition-colors">
+                        <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2">
+                              <span className={`px-2 py-0.5 text-xs font-medium rounded-md border ${statusMeta.color}`}>
+                                {statusMeta.label}
+                              </span>
+                              <span className="text-xs text-muted-foreground">{app.workMode}</span>
+                            </div>
+                            <h3 className="font-semibold text-base">
+                              <Link to={`/dashboard/applications/${app.id}`} className="hover:underline">
+                                {app.jobTitle}
+                              </Link>
+                            </h3>
+                            <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                              <Building className="w-3.5 h-3.5" /> {app.company}
+                              {app.location && <span>• {app.location}</span>}
+                            </p>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <Button variant="outline" size="sm" asChild>
+                              <Link to={`/dashboard/applications/${app.id}/tailor`}>
+                                <Sparkles className="w-3.5 h-3.5 mr-1 text-primary" /> Tailor
+                              </Link>
+                            </Button>
+                            <Button size="sm" variant="secondary" asChild>
+                              <Link to={`/dashboard/applications/${app.id}`}>Details</Link>
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
                 </div>
               )}
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+            </div>
+
+            <div className="space-y-4">
+              <h2 className="text-lg font-bold tracking-tight">Recent Activity</h2>
+              <Card>
+                <CardContent className="p-4">
+                  {activities.length === 0 ? (
+                    <p className="text-xs text-muted-foreground text-center py-6">
+                      No recent activity logged yet.
+                    </p>
+                  ) : (
+                    <div className="space-y-4">
+                      {activities.slice(0, 6).map((act) => (
+                        <div key={act.id} className="flex items-start gap-3 text-xs pb-3 border-b last:border-0 last:pb-0">
+                          <div className="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0" />
+                          <div>
+                            <p className="font-semibold text-foreground">{act.title}</p>
+                            {act.description && <p className="text-muted-foreground mt-0.5">{act.description}</p>}
+                            <p className="text-[10px] text-muted-foreground mt-1">
+                              {new Date(act.timestamp).toLocaleDateString(undefined, {
+                                month: "short",
+                                day: "numeric",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="coach">
+          <CareerCoachPage />
+        </TabsContent>
+
+        <TabsContent value="roles">
+          <RoleRecommendationsPage />
+        </TabsContent>
+      </Tabs>
 
       {/* Modals */}
       <AddApplicationModal

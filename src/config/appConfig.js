@@ -1,10 +1,10 @@
 export const APP_CONFIG = {
-  name: "AimnexTech",
-  description: "Create, edit, and optimize professional AI-powered resumes for your next career move.",
+  name: "AimnexTech AI CV Builder",
+  description: "Create, edit, and optimize professional AI-powered resumes, cover letters, and career tracking for your next job move.",
   version: "1.0.0",
-  currentPhase: 1,
+  currentPhase: 8,
   defaultRole: "USER",
-  supportEmail: "support@example.com",
+  supportEmail: "austinemakwaka254@gmail.com",
 };
 
 export default APP_CONFIG;

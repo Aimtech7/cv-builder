@@ -476,4 +476,316 @@ Return JSON format:
 `;
 }
 
+/**
+ * 1. Resume File Import (PDF/DOCX/TXT) Parsing Prompt
+ */
+export function buildImportResumePrompt(rawText) {
+  return `${SYSTEM_SAFETY_DIRECTIVES}
+
+TASK: Parse the following unstructured resume text into a normalized, structured JSON resume schema.
+
+Unstructured Resume Text:
+"""
+${rawText}
+"""
+
+REQUIREMENTS:
+- Extract all personal details, summary, experience, education, skills, projects, certifications, languages, awards, and volunteer work accurately from the text.
+- Do NOT invent fake information that is not in the text.
+- If a section is not present in the text, return an empty array or empty string for that field.
+
+Return JSON in this exact structure:
+{
+  "firstName": "First name if found",
+  "lastName": "Last name if found",
+  "jobTitle": "Target or recent job title",
+  "email": "Email address if found",
+  "phone": "Phone number if found",
+  "address": "Address or location if found",
+  "city": "City if found",
+  "country": "Country if found",
+  "linkedin": "LinkedIn URL if found",
+  "github": "GitHub URL if found",
+  "portfolio": "Portfolio/Website URL if found",
+  "summery": "Professional summary or objective statement if present",
+  "experience": [
+    {
+      "title": "Job Title",
+      "companyName": "Company Name",
+      "city": "City",
+      "startDate": "Start Date (e.g. 2021-01)",
+      "endDate": "End Date (e.g. 2023-05 or Present)",
+      "currentlyWorking": false,
+      "workSummery": "<ul><li>Bullet point 1</li><li>Bullet point 2</li></ul>"
+    }
+  ],
+  "education": [
+    {
+      "universityName": "Institution Name",
+      "degree": "Degree (e.g. B.S.)",
+      "major": "Field of study",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "grade": "GPA/Grade if present",
+      "description": "Additional details if any"
+    }
+  ],
+  "skills": [
+    { "name": "Skill Name", "rating": 4, "level": "Intermediate" }
+  ],
+  "projects": [
+    {
+      "title": "Project Name",
+      "role": "Role in project",
+      "description": "Project description",
+      "techStack": "Technologies used",
+      "projectUrl": "URL if present"
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Certification Name",
+      "issuer": "Issuing Organization",
+      "issueDate": "Date"
+    }
+  ],
+  "languages": [
+    { "name": "Language Name", "proficiency": "Native / Professional / Fluent" }
+  ]
+}`;
+}
+
+/**
+ * 2. LinkedIn Profile Import Prompt
+ */
+export function buildLinkedInImportPrompt(rawProfileText) {
+  return `${SYSTEM_SAFETY_DIRECTIVES}
+
+TASK: Parse the provided LinkedIn profile text/data into a structured JSON resume format.
+
+LinkedIn Raw Content:
+"""
+${rawProfileText}
+"""
+
+REQUIREMENTS:
+- Extract candidate name, headline/title, location, contact info, about summary, work experience, education, skills, licenses/certifications, and volunteer work.
+- Do NOT invent any missing credentials or facts.
+- Clean up bullet points and output clean HTML lists for work experience responsibilities.
+
+Return JSON in the exact same format as buildImportResumePrompt:
+{
+  "firstName": "...",
+  "lastName": "...",
+  "jobTitle": "...",
+  "email": "...",
+  "phone": "...",
+  "city": "...",
+  "country": "...",
+  "linkedin": "...",
+  "summery": "...",
+  "experience": [ ... ],
+  "education": [ ... ],
+  "skills": [ ... ],
+  "projects": [ ... ],
+  "certifications": [ ... ],
+  "languages": [ ... ]
+}`;
+}
+
+/**
+ * 3. Multilingual Resume Translation Prompt
+ */
+export function buildTranslateResumePrompt(resumeData, targetLanguage) {
+  return `${SYSTEM_SAFETY_DIRECTIVES}
+
+TASK: Translate candidate's resume content accurately into ${targetLanguage}.
+${wrapUntrustedResumeData(resumeData)}
+
+CRITICAL RULES:
+- Translate all section titles, summaries, job descriptions, bullet points, education degrees, skills descriptions, and custom notes into ${targetLanguage}.
+- DO NOT translate proper names, company names, university names, or specific technology names (e.g. keep "Google", "React", "Python", "Harvard University" unchanged).
+- Keep exact dates, URLs, phone numbers, and formatting (HTML tags <ul>, <li>, <p>) completely intact.
+
+Return JSON containing the full translated fields:
+{
+  "title": "Translated title (e.g. Resume Title - ${targetLanguage})",
+  "jobTitle": "Translated job title",
+  "summery": "Translated summary",
+  "experience": [ ... translated experience list with workSummery HTML ... ],
+  "education": [ ... translated education list ... ],
+  "skills": [ ... translated skills list ... ],
+  "projects": [ ... translated projects list ... ],
+  "certifications": [ ... translated certifications list ... ],
+  "languages": [ ... translated languages list ... ],
+  "awards": [ ... translated awards list ... ],
+  "volunteer": [ ... translated volunteer list ... ]
+}`;
+}
+
+/**
+ * 4. AI Career Coach Prompt
+ */
+export function buildCareerCoachPrompt(resumeData, careerProfile = {}) {
+  return `${SYSTEM_SAFETY_DIRECTIVES}
+
+TASK: Act as an expert executive Career Coach. Analyze candidate's resume and target career goals to generate personalized career recommendations.
+
+CANDIDATE RESUME:
+${wrapUntrustedResumeData(resumeData)}
+
+TARGET PROFILE & GOALS:
+${JSON.stringify(careerProfile)}
+
+EVALUATE & PROVIDE:
+1. Overall Career Readiness Index (0 - 100)
+2. ATS Health Status & Score
+3. 3-5 Actionable Growth Steps for candidate's next career move
+4. Top 3 High-Impact Skill Upgrades to boost marketability
+5. Interview Preparation Readiness & Recommended Focus Areas
+
+Return JSON format:
+{
+  "readinessScore": 84,
+  "atsHealthScore": 86,
+  "headline": "Strategic Mid-Level Developer ready for Senior transition",
+  "careerSummary": "Strong foundational web stack with clean experience timeline. Elevating cloud architecture skills and team leadership metrics will significantly accelerate senior role prospects.",
+  "actionPlan": [
+    {
+      "id": "act_1",
+      "title": "Quantify Experience Accomplishments",
+      "category": "Resume Optimization",
+      "priority": "High",
+      "description": "Add specific impact metrics (e.g., latency reduction, user growth, time saved) to work experience bullet points."
+    },
+    {
+      "id": "act_2",
+      "title": "Acquire Cloud Architecture Certification",
+      "category": "Skill Growth",
+      "priority": "Medium",
+      "description": "Complete AWS Certified Developer or GCP Associate Cloud Engineer to validate deployment skills."
+    },
+    {
+      "id": "act_3",
+      "title": "Build a System Design Portfolio Project",
+      "category": "Portfolio Enhancement",
+      "priority": "High",
+      "description": "Develop a full-stack open source application demonstrating microservices or real-time WebSockets."
+    }
+  ],
+  "recommendedSkills": [
+    { "name": "System Design", "impact": "High", "reason": "Crucial for senior interview rounds" },
+    { "name": "Docker & Kubernetes", "impact": "High", "reason": "Widely requested in modern cloud roles" },
+    { "name": "CI/CD Pipelines", "impact": "Medium", "reason": "Demonstrates end-to-end engineering ownership" }
+  ],
+  "interviewFocusAreas": [
+    "STAR Method story preparation for complex bug troubleshooting",
+    "Frontend performance optimization metrics",
+    "Cross-functional collaboration examples"
+  ]
+}`;
+}
+
+/**
+ * 5. Job & Role Recommendations Prompt
+ */
+export function buildRoleRecommendationsPrompt(resumeData) {
+  return `${SYSTEM_SAFETY_DIRECTIVES}
+
+TASK: Analyze candidate's resume and generate 4 top matching job role recommendations.
+${wrapUntrustedResumeData(resumeData)}
+
+REQUIREMENTS:
+- Recommend realistic, high-demand roles matching candidate's technical skills, experience level, and background.
+- Include estimated salary ranges, match percentages, key matching skills, missing skill gaps, and strategic advice for applying.
+
+Return JSON format:
+{
+  "recommendations": [
+    {
+      "id": "role_1",
+      "roleTitle": "Full Stack Engineer",
+      "matchScore": 92,
+      "estimatedSalary": "$110,000 - $145,000 / yr",
+      "demandLevel": "High",
+      "matchingSkills": ["React", "JavaScript", "REST APIs", "Node.js"],
+      "skillGaps": ["Docker", "GraphQL"],
+      "keyResponsibilities": ["Build scalable web UIs", "Design backend API services", "Optimize application performance"],
+      "tailoringAdvice": "Emphasize full-stack integration projects and end-to-end component ownership in your summary."
+    },
+    {
+      "id": "role_2",
+      "roleTitle": "Senior Frontend Developer",
+      "matchScore": 88,
+      "estimatedSalary": "$120,000 - $155,000 / yr",
+      "demandLevel": "Very High",
+      "matchingSkills": ["React", "Tailwind CSS", "JavaScript", "HTML5"],
+      "skillGaps": ["TypeScript", "Next.js"],
+      "keyResponsibilities": ["Lead frontend architecture", "Design reusable UI design systems", "Ensure accessibility & responsive UI"],
+      "tailoringAdvice": "Highlight component reusability, state management, and performance metrics in your past positions."
+    }
+  ]
+}`;
+}
+
+/**
+ * 6. Career Document Generator Prompt (Follow-Up, Thank You, Cold Outreach, Resignation)
+ */
+export function buildCareerDocumentPrompt({ docType, targetCompany, jobTitle, recipientName, userContext }) {
+  return `${SYSTEM_SAFETY_DIRECTIVES}
+
+TASK: Generate a professional, highly effective career communication document of type "${docType}".
+Target Company: ${targetCompany || "Target Employer"}
+Job/Role: ${jobTitle || "Professional Role"}
+Recipient: ${recipientName || "Hiring Manager"}
+User Context / Notes: ${userContext || "None provided"}
+
+TYPES:
+- "follow_up": Post-interview follow-up email inquiring on application status respectfully.
+- "thank_you": Post-interview thank you email expressing appreciation and reiterating key discussion points.
+- "networking": Cold outreach email requesting an informational chat or networking opportunity.
+- "negotiation": Professional salary / offer counter-proposal email.
+- "resignation": Formal, polite resignation letter giving appropriate notice and expressing gratitude.
+
+Return JSON format:
+{
+  "title": "Extracted Document Title",
+  "subject": "Email Subject Line if applicable",
+  "content": "Full formatted body text of the letter/email...",
+  "keyTips": ["Tip 1 on sending", "Tip 2 on customization"]
+}`;
+}
+
+/**
+ * 7. GitHub Repositories Import Prompt
+ */
+export function buildGitHubProjectsPrompt(reposData) {
+  return `${SYSTEM_SAFETY_DIRECTIVES}
+
+TASK: Convert the provided GitHub repository list into formatted resume Project entries.
+
+GitHub Repositories:
+${JSON.stringify(reposData)}
+
+REQUIREMENTS:
+- Filter for top, most relevant, or starred repositories.
+- Rewrite technical descriptions into high-impact bullet points.
+- Extract technology stacks cleanly.
+
+Return JSON format:
+{
+  "projects": [
+    {
+      "title": "Repository Name",
+      "role": "Creator / Maintainer",
+      "description": "Technical summary highlighting features, architecture, and tech stack.",
+      "techStack": "React, TypeScript, Node.js",
+      "projectUrl": "https://github.com/...",
+      "repoUrl": "https://github.com/..."
+    }
+  ]
+}`;
+}
+
+
 

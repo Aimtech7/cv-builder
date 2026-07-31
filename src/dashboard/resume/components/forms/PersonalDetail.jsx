@@ -2,14 +2,16 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ResumeInfoContext } from '@/context/ResumeInfoContext';
-import { LoaderCircle } from 'lucide-react';
+import { LoaderCircle, Upload, Image as ImageIcon, X, User, Crop } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import GlobalApi from '../../../../../service/GlobalApi';
 import { toast } from 'sonner';
+import ImageCropPreviewModal from '@/components/custom/ImageCropPreviewModal';
 
 function PersonalDetail({ enabledNext, onAutosave }) {
   const params = useParams();
   const { resumeInfo, setResumeInfo } = useContext(ResumeInfoContext);
+  const [cropModalOpen, setCropModalOpen] = useState(false);
 
   const [formData, setFormData] = useState({
     firstName: '',
@@ -42,7 +44,7 @@ function PersonalDetail({ enabledNext, onAutosave }) {
         postalCode: resumeInfo.postalCode || '',
         phone: resumeInfo.phone || '',
         email: resumeInfo.email || '',
-        profilePhoto: resumeInfo.profilePhoto || '',
+        profilePhoto: resumeInfo.profilePhoto || resumeInfo.userPhoto || '',
         linkedin: resumeInfo.linkedin || '',
         github: resumeInfo.github || '',
         portfolio: resumeInfo.portfolio || '',
@@ -51,6 +53,49 @@ function PersonalDetail({ enabledNext, onAutosave }) {
     }
   }, [resumeInfo]);
 
+  const updatePhotoValue = (photoUrl) => {
+    if (enabledNext) enabledNext(false);
+    const updated = {
+      ...formData,
+      profilePhoto: photoUrl,
+      userPhoto: photoUrl,
+    };
+    setFormData(updated);
+    setResumeInfo((prev) => ({
+      ...prev,
+      ...updated,
+      personalDetail: updated,
+    }));
+    if (onAutosave) {
+      onAutosave(updated);
+    }
+  };
+
+  const handleFileUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please upload an image file (PNG, JPG, WEBP)');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Image size must be smaller than 5MB');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (uploadEvent) => {
+      const result = uploadEvent.target?.result;
+      if (typeof result === 'string') {
+        updatePhotoValue(result);
+        toast.success('Photo uploaded successfully!');
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleInputChange = (e) => {
     if (enabledNext) enabledNext(false);
     const { name, value } = e.target;
@@ -58,6 +103,7 @@ function PersonalDetail({ enabledNext, onAutosave }) {
     const updated = {
       ...formData,
       [name]: value,
+      ...(name === 'profilePhoto' ? { userPhoto: value } : {}),
     };
 
     setFormData(updated);
@@ -191,15 +237,107 @@ function PersonalDetail({ enabledNext, onAutosave }) {
             />
           </div>
 
-          <div className="col-span-1 sm:col-span-2">
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Profile Photo URL (Optional)</label>
-            <Input
-              name="profilePhoto"
-              value={formData.profilePhoto}
-              onChange={handleInputChange}
-              placeholder="https://example.com/photo.jpg"
-            />
+          {/* Profile Photo Uploader Card */}
+          <div className="col-span-1 sm:col-span-2 bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <label className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                  <ImageIcon className="w-3.5 h-3.5 text-primary" /> Profile Photo / Headshot
+                </label>
+                <p className="text-[11px] text-slate-500">
+                  Upload & crop your headshot for photo-supported resume templates (PNG, JPG, WEBP, max 5MB).
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {formData.profilePhoto && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setCropModalOpen(true)}
+                    className="h-7 text-[11px] font-semibold text-primary border-primary/30 hover:bg-primary/10 gap-1"
+                  >
+                    <Crop className="w-3 h-3" /> Crop & Frame
+                  </Button>
+                )}
+                {formData.profilePhoto && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => updatePhotoValue('')}
+                    className="h-7 text-[11px] text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30"
+                  >
+                    <X className="w-3 h-3 mr-1" /> Remove
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-center gap-4 pt-1">
+              {/* Thumbnail Preview */}
+              <button
+                type="button"
+                onClick={() => setCropModalOpen(true)}
+                title="Click to crop & adjust photo"
+                className="relative group w-20 h-20 rounded-full border-2 border-primary/20 overflow-hidden bg-slate-200 dark:bg-slate-800 flex items-center justify-center shrink-0 shadow-xs cursor-pointer hover:border-primary transition-colors"
+              >
+                {formData.profilePhoto ? (
+                  <>
+                    <img
+                      src={formData.profilePhoto}
+                      alt="Profile Preview"
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[10px] font-bold">
+                      <Crop className="w-4 h-4" />
+                    </div>
+                  </>
+                ) : (
+                  <User className="w-8 h-8 text-slate-400" />
+                )}
+              </button>
+
+              {/* Upload & URL Controls */}
+              <div className="flex-1 w-full space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-foreground text-xs font-semibold rounded-lg hover:bg-primary/90 transition-colors shadow-2xs">
+                    <Upload className="w-3.5 h-3.5" /> Upload File
+                    <input
+                      type="file"
+                      accept="image/png, image/jpeg, image/webp"
+                      onChange={handleFileUpload}
+                      className="hidden"
+                    />
+                  </label>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setCropModalOpen(true)}
+                    className="text-xs h-8 gap-1"
+                  >
+                    <Crop className="w-3.5 h-3.5 text-primary" /> Image Cropper Tool
+                  </Button>
+                </div>
+
+                <Input
+                  name="profilePhoto"
+                  value={formData.profilePhoto}
+                  onChange={handleInputChange}
+                  placeholder="https://example.com/headshot.jpg or base64 data..."
+                  className="text-xs h-8"
+                />
+              </div>
+            </div>
           </div>
+
+          <ImageCropPreviewModal
+            open={cropModalOpen}
+            onClose={() => setCropModalOpen(false)}
+            initialImageSrc={formData.profilePhoto}
+            onCropComplete={(croppedDataUrl) => updatePhotoValue(croppedDataUrl)}
+          />
 
           <div>
             <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">LinkedIn URL</label>

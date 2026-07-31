@@ -95,10 +95,19 @@ function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t py-6 text-center text-xs text-slate-500 bg-white dark:bg-slate-900">
+      <footer className="border-t py-8 text-center text-xs text-slate-500 bg-white dark:bg-slate-900 space-y-3">
+        <div className="flex items-center justify-center gap-4 flex-wrap font-medium">
+          <Link to="/pricing" className="hover:text-primary transition-colors">Pricing</Link>
+          <span>•</span>
+          <Link to="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link>
+          <span>•</span>
+          <Link to="/terms" className="hover:text-primary transition-colors">Terms of Service</Link>
+          <span>•</span>
+          <Link to="/auth/sign-in" className="hover:text-primary transition-colors">Sign In</Link>
+        </div>
         <div className="flex items-center justify-center gap-2">
           <Shield className="h-3.5 w-3.5 text-emerald-500" />
-          <span>{APP_CONFIG.name} v{APP_CONFIG.version} — Phase 1 SaaS Foundation</span>
+          <span>{APP_CONFIG.name} v{APP_CONFIG.version} — Production Ready</span>
         </div>
       </footer>
     </div>

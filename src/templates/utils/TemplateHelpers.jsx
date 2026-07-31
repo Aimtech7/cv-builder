@@ -1,12 +1,5 @@
-import React from 'react';
 import {
-  Mail,
-  Phone,
-  MapPin,
-  Linkedin,
-  Github,
   Globe,
-  ExternalLink,
   Award,
   BookOpen,
   Briefcase,
