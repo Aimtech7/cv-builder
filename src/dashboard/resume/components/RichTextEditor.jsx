@@ -1,70 +1,107 @@
 import { Button } from '@/components/ui/button';
 import { ResumeInfoContext } from '@/context/ResumeInfoContext';
 import { Brain, LoaderCircle } from 'lucide-react';
-import React, { useContext, useState } from 'react'
-import { BtnBold, BtnBulletList, BtnClearFormatting, BtnItalic, BtnLink, BtnNumberedList, BtnStrikeThrough, BtnStyles, BtnUnderline, Editor, EditorProvider, HtmlButton, Separator, Toolbar } from 'react-simple-wysiwyg'
-import { AIChatSession } from './../../../../service/AIModal';
+import React, { useContext, useState } from 'react';
+import { BtnBold, BtnBulletList, BtnItalic, BtnLink, BtnNumberedList, BtnStrikeThrough, BtnUnderline, Editor, EditorProvider, Separator, Toolbar } from 'react-simple-wysiwyg';
+import { AiApi } from '@/service/AiApi.js';
 import { toast } from 'sonner';
-const PROMPT='position titile: {positionTitle} , Depends on position title give me 5-7 bullet points for my experience in resume (Please do not add experince level and No JSON array) , give me result in HTML tags'
-function RichTextEditor({onRichTextEditorChange,index,defaultValue}) {
-    const [value,setValue]=useState(defaultValue);
-    const {resumeInfo,setResumeInfo}=useContext(ResumeInfoContext)
-    const [loading,setLoading]=useState(false);
-    const GenerateSummeryFromAI=async()=>{
-     
-      if(!resumeInfo?.Experience[index]?.title)
-      {
-        toast('Please Add Position Title');
-        return ;
-      }
-      setLoading(true)
-      const prompt=PROMPT.replace('{positionTitle}',resumeInfo.Experience[index].title);
-      
-      const result=await AIChatSession.sendMessage(prompt);
-      console.log(result.response.text());
-      const resp=result.response.text()
-      setValue(resp.replace('[','').replace(']',''));
+import AiRewriteModal from './AiRewriteModal';
+
+function RichTextEditor({ onRichTextEditorChange, index, defaultValue }) {
+  const [value, setValue] = useState(defaultValue || '');
+  const { resumeInfo } = useContext(ResumeInfoContext);
+  const [loading, setLoading] = useState(false);
+
+  const list = resumeInfo?.experience || resumeInfo?.Experience || [];
+  const currentItem = list[index] || {};
+  const currentTitle = currentItem.title || currentItem.positionTitle || resumeInfo?.jobTitle || '';
+  const currentCompany = currentItem.companyName || currentItem.company || '';
+
+  const GenerateSummeryFromAI = async () => {
+    if (!currentTitle) {
+      toast.error('Please add a Position Title first');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const result = await AiApi.improveExperience(currentTitle, currentCompany || 'Company', value || '');
+      const htmlText = result?.enhancedHtml || result || '';
+      setValue(htmlText);
+
+      // Trigger change callback for parent form
+      onRichTextEditorChange({ target: { value: htmlText } });
+      toast.success('AI bullet points generated with active action verbs!');
+    } catch (err) {
+      console.error(err);
+      toast.error('Failed to generate experience bullet points.');
+    } finally {
       setLoading(false);
     }
-  
-    return (
+  };
+
+  const handleApplyRewrite = (newHtml) => {
+    setValue(newHtml);
+    onRichTextEditorChange({ target: { value: newHtml } });
+  };
+
+  return (
     <div>
-      <div className='flex justify-between my-2'>
-        <label className='text-xs'>Summery</label>
-        <Button variant="outline" size="sm" 
-        onClick={GenerateSummeryFromAI}
-        disabled={loading}
-        className="flex gap-2 border-primary text-primary">
-          {loading?
-          <LoaderCircle className='animate-spin'/>:  
-          <>
-           <Brain className='h-4 w-4'/> Generate from AI 
-           </>
-        }
-         </Button>
+      <div className="flex justify-between my-2 items-center gap-2 flex-wrap">
+        <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Summary / Bullets</label>
+        
+        <div className="flex items-center gap-2">
+          <AiRewriteModal
+            currentText={value}
+            onApply={handleApplyRewrite}
+            jobTitle={currentTitle}
+            company={currentCompany}
+            buttonText="AI Rewrite"
+            buttonSize="sm"
+            isHtml={true}
+          />
+
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            onClick={GenerateSummeryFromAI}
+            disabled={loading}
+            className="flex gap-1.5 border-primary text-primary"
+          >
+            {loading ? (
+              <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <>
+                <Brain className="h-3.5 w-3.5" /> AI Enhance
+              </>
+            )}
+          </Button>
+        </div>
       </div>
-    <EditorProvider>
-      <Editor value={value} onChange={(e)=>{
-        setValue(e.target.value);
-        onRichTextEditorChange(e)
-      }}>
-         <Toolbar>
-          <BtnBold />
-          <BtnItalic />
-          <BtnUnderline />
-          <BtnStrikeThrough />
-          <Separator />
-          <BtnNumberedList />
-          <BtnBulletList />
-          <Separator />
-          <BtnLink />
-         
-         
-        </Toolbar>
-      </Editor>
+      <EditorProvider>
+        <Editor
+          value={value}
+          onChange={(e) => {
+            setValue(e.target.value);
+            onRichTextEditorChange(e);
+          }}
+        >
+          <Toolbar>
+            <BtnBold />
+            <BtnItalic />
+            <BtnUnderline />
+            <BtnStrikeThrough />
+            <Separator />
+            <BtnNumberedList />
+            <BtnBulletList />
+            <Separator />
+            <BtnLink />
+          </Toolbar>
+        </Editor>
       </EditorProvider>
     </div>
-  )
+  );
 }
 
-export default RichTextEditor
+export default RichTextEditor;

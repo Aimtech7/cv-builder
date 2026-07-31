@@ -6,8 +6,9 @@ import { Show, SignInButton, SignUpButton, UserButton } from '@clerk/react';
 function Header() {
   return (
     <div className="p-3 px-5 flex justify-between shadow-md items-center bg-background">
-      <Link to={'/dashboard'}>
-        <img src="/logo.svg" className="cursor-pointer" width={100} height={100} alt="Logo" />
+      <Link to={'/dashboard'} className="flex items-center gap-2">
+        <img src="/logo.svg" className="cursor-pointer h-8 w-auto" alt="AimnexTech Logo" />
+        <span className="font-bold text-xl text-primary tracking-tight">AimnexTech</span>
       </Link>
       <Show when="signed-in">
         <div className="flex gap-3 items-center">

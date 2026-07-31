@@ -35,6 +35,8 @@ import ThemeColor from './ThemeColor';
 import GlobalApi from '../../../../service/GlobalApi';
 import { ResumeInfoContext } from '@/context/ResumeInfoContext';
 import { ALL_SECTION_NAMES } from '@/lib/resumeModel';
+import { saveCVToLocalStorage, formatSavedTime } from '@/lib/autoSaveStorage';
+import { HardDrive } from 'lucide-react';
 
 const SECTION_KEYS = [
   'personalDetail',
@@ -62,7 +64,7 @@ function FormSection() {
   const [openTemplateModal, setOpenTemplateModal] = useState(false);
   const { resumeId } = useParams();
   const navigate = useNavigate();
-  const { resumeInfo, setResumeInfo } = useContext(ResumeInfoContext);
+  const { resumeInfo, setResumeInfo, localSaveStatus, lastLocalSaveTime, setIsPreviewMode } = useContext(ResumeInfoContext);
 
   const debounceTimerRef = useRef(null);
 
@@ -70,6 +72,14 @@ function FormSection() {
   const handleAutosave = useCallback(
     (fieldData) => {
       setSaveStatus('unsaved');
+
+      // Immediately persist to local storage as user types
+      if (resumeInfo && resumeId) {
+        saveCVToLocalStorage(resumeId, {
+          ...resumeInfo,
+          ...fieldData,
+        });
+      }
 
       if (debounceTimerRef.current) {
         clearTimeout(debounceTimerRef.current);
@@ -87,7 +97,7 @@ function FormSection() {
           });
       }, 1000);
     },
-    [resumeId]
+    [resumeId, resumeInfo]
   );
 
   const currentIndex = SECTION_KEYS.indexOf(activeSectionKey);
@@ -181,6 +191,17 @@ function FormSection() {
             <Palette className="h-3.5 w-3.5 text-primary" /> Design / Styling
           </Button>
 
+          {setIsPreviewMode && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsPreviewMode(true)}
+              className="text-xs gap-1.5 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800 hover:bg-purple-50 dark:hover:bg-purple-950/50"
+            >
+              <Eye className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" /> Preview Mode
+            </Button>
+          )}
+
           <Button
             variant={activeSectionKey === 'sectionManager' ? 'secondary' : 'outline'}
             size="sm"
@@ -191,29 +212,21 @@ function FormSection() {
           </Button>
 
           {/* Autosave Status Pill */}
-          <div className="hidden sm:flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
-            {saveStatus === 'saved' && (
+          <div className="hidden sm:flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300">
+            {localSaveStatus === 'saving' || saveStatus === 'saving' ? (
               <>
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                <span>Autosaved</span>
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-600 dark:text-emerald-400" />
+                <span>Saving to Local Storage...</span>
               </>
-            )}
-            {saveStatus === 'saving' && (
+            ) : (
               <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
-                <span>Saving...</span>
-              </>
-            )}
-            {saveStatus === 'unsaved' && (
-              <>
-                <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
-                <span>Unsaved</span>
-              </>
-            )}
-            {saveStatus === 'error' && (
-              <>
-                <AlertTriangle className="h-3.5 w-3.5 text-red-500" />
-                <span className="text-red-500">Save failed</span>
+                <HardDrive className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                <span className="font-medium">Auto-saved to Local Storage</span>
+                {lastLocalSaveTime && (
+                  <span className="text-[10px] opacity-75 font-mono">
+                    ({formatSavedTime(lastLocalSaveTime)})
+                  </span>
+                )}
               </>
             )}
           </div>

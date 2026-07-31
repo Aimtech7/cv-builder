@@ -1,11 +1,11 @@
 import React, { useContext } from 'react';
 import { ResumeInfoContext } from '@/context/ResumeInfoContext';
 import { Button } from '@/components/ui/button';
-import { getTemplateById } from './registry';
+import { TEMPLATES, getTemplateById } from './registry';
 import GlobalApi from '../../service/GlobalApi';
 import { useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Palette, Type, FileBox, LayoutList, RotateCcw } from 'lucide-react';
+import { Palette, Type, FileBox, LayoutList, RotateCcw, LayoutTemplate, Check } from 'lucide-react';
 
 const COLOR_SWATCHES = [
   '#4f46e5', // Indigo
@@ -37,9 +37,39 @@ export default function DesignSettingsPanel({ onSaveSuccess }) {
   const { resumeInfo, setResumeInfo } = useContext(ResumeInfoContext);
   const { resumeId } = useParams();
 
-  const currentTemplate = getTemplateById(resumeInfo?.templateId);
+  const activeTemplateId = resumeInfo?.templateId || 'modern-edge';
+  const currentTemplate = getTemplateById(activeTemplateId);
   const designSettings = resumeInfo?.designSettings || currentTemplate.defaultDesignSettings;
   const currentThemeColor = resumeInfo?.themeColor || designSettings?.themeColor || '#4f46e5';
+
+  const handleSelectTemplatePreset = (templateId) => {
+    const selectedTemplate = getTemplateById(templateId);
+    const newResume = {
+      ...resumeInfo,
+      templateId,
+      designSettings: {
+        ...selectedTemplate.defaultDesignSettings,
+        ...(resumeInfo?.designSettings || {}),
+      },
+    };
+
+    setResumeInfo(newResume);
+
+    if (resumeId) {
+      GlobalApi.UpdateResumeDetail(resumeId, {
+        data: {
+          templateId,
+        },
+      })
+        .then(() => {
+          toast.success(`Switched layout to "${selectedTemplate.name}"`);
+        })
+        .catch((err) => {
+          console.error('Failed to change template preset:', err);
+          toast.error('Failed to update template layout.');
+        });
+    }
+  };
 
   const updateSetting = (key, value) => {
     const updatedSettings = {
@@ -107,6 +137,56 @@ export default function DesignSettingsPanel({ onSaveSuccess }) {
         >
           <RotateCcw className="h-3.5 w-3.5" /> Reset Defaults
         </Button>
+      </div>
+
+      {/* 0. Preset Template Layout Switcher */}
+      <div className="space-y-2.5">
+        <div className="flex justify-between items-center">
+          <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+            <LayoutTemplate className="h-3.5 w-3.5 text-slate-400" /> Preset Resume Layout
+          </label>
+          <span className="text-[11px] text-primary font-medium">
+            Current: {currentTemplate.name}
+          </span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-56 overflow-y-auto p-1 border border-slate-100 dark:border-slate-800/80 rounded-xl bg-slate-50/50 dark:bg-slate-950/50 no-scrollbar">
+          {TEMPLATES.map((tmpl) => {
+            const isSelected = activeTemplateId === tmpl.id;
+            return (
+              <button
+                key={tmpl.id}
+                type="button"
+                onClick={() => handleSelectTemplatePreset(tmpl.id)}
+                className={`p-2.5 rounded-xl border text-left text-xs transition-all cursor-pointer relative flex flex-col justify-between ${
+                  isSelected
+                    ? 'border-primary bg-primary/5 text-primary font-bold shadow-xs ring-1 ring-primary/30'
+                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
+                }`}
+              >
+                <div className="flex justify-between items-start gap-1">
+                  <span className="font-semibold text-slate-900 dark:text-slate-100 line-clamp-1">
+                    {tmpl.name}
+                  </span>
+                  {isSelected && (
+                    <span className="w-4 h-4 rounded-full bg-primary text-white flex items-center justify-center shrink-0">
+                      <Check className="h-2.5 w-2.5" />
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-1 mt-1">
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-medium text-slate-500">
+                    {tmpl.category}
+                  </span>
+                  {tmpl.isTwoColumn && (
+                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 font-medium">
+                      2-Col
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* 1. Accent Color */}

@@ -1,68 +1,135 @@
+import { PLAN_CONFIG, getPlanConfig } from "./billing/plans.js";
+import { getTemplateById } from "../templates/registry.js";
+
 /**
- * Feature Entitlement Architecture for Phase 1 (Extensible for Phase 5 Monetization)
+ * Feature Entitlement Architecture (Phase 5 SaaS Monetization)
+ * Centralizes all client-side and server-side feature access decisions based on authoritative plan tiers.
  */
 
 export const TIER_LIMITS = {
   FREE: {
-    maxResumes: 5,
-    aiSummaryGenerationsPerDay: 10,
-    allowedTemplates: ["default", "modern"],
-    canExportPdf: true,
-    canUseAtsScoring: false, // Phase 4
-    canUseCareerTools: false, // Phase 6
+    maxResumes: PLAN_CONFIG.free.maxResumes,
+    aiQuotaMonthly: PLAN_CONFIG.free.aiQuotaMonthly,
+    allowPremiumTemplates: false,
+    canUseAtsScoring: false,
+    canUseCareerTools: false,
   },
   PRO: {
-    maxResumes: 25,
-    aiSummaryGenerationsPerDay: 100,
-    allowedTemplates: ["all"],
-    canExportPdf: true,
+    maxResumes: PLAN_CONFIG.pro.maxResumes,
+    aiQuotaMonthly: PLAN_CONFIG.pro.aiQuotaMonthly,
+    allowPremiumTemplates: true,
     canUseAtsScoring: true,
     canUseCareerTools: true,
   },
   PREMIUM: {
-    maxResumes: 999,
-    aiSummaryGenerationsPerDay: 999,
-    allowedTemplates: ["all"],
-    canExportPdf: true,
+    maxResumes: PLAN_CONFIG.premium.maxResumes,
+    aiQuotaMonthly: PLAN_CONFIG.premium.aiQuotaMonthly,
+    allowPremiumTemplates: true,
     canUseAtsScoring: true,
     canUseCareerTools: true,
   },
 };
 
 /**
- * Check if user has permission / entitlement for a given feature key
- * @param {Object} user - Application user record
- * @param {string} featureKey - e.g., 'CREATE_RESUME', 'AI_SUMMARY', 'ATS_ANALYSIS', 'PREMIUM_TEMPLATE'
- * @param {Object} context - Optional context (e.g. current resume count)
+ * Normalizes user plan tier string to uppercase ('FREE' | 'PRO' | 'PREMIUM')
+ */
+export function getUserPlanTier(user) {
+  const tier = user?.subscriptionTier || user?.planId || user?.plan || "FREE";
+  return String(tier).toUpperCase();
+}
+
+/**
+ * Display name for user plan
+ */
+export function getUserPlanName(user) {
+  const tier = getUserPlanTier(user);
+  const config = getPlanConfig(tier.toLowerCase());
+  return `${config.name} Plan`;
+}
+
+/**
+ * Check if user can create a new resume based on active plan limits
+ */
+export function canCreateResume(user, currentResumeCount = 0) {
+  const tier = getUserPlanTier(user);
+  const limits = TIER_LIMITS[tier] || TIER_LIMITS.FREE;
+  return currentResumeCount < limits.maxResumes;
+}
+
+/**
+ * Check if user can apply a template
+ */
+export function canUseTemplate(user, templateId) {
+  if (!templateId) return true;
+  const template = typeof templateId === "string" ? getTemplateById(templateId) : templateId;
+  if (!template || !template.isPremium) return true;
+
+  const tier = getUserPlanTier(user);
+  return tier === "PRO" || tier === "PREMIUM";
+}
+
+/**
+ * Check if user can execute an AI operation
+ */
+export function canUseAI(user, currentAiCount = 0) {
+  const tier = getUserPlanTier(user);
+  const limits = TIER_LIMITS[tier] || TIER_LIMITS.FREE;
+  return currentAiCount < limits.aiQuotaMonthly;
+}
+
+/**
+ * Check usage limit for a specific metric
+ */
+export function checkUsageLimit(user, metricKey, currentCount = 0) {
+  const tier = getUserPlanTier(user);
+  const limits = TIER_LIMITS[tier] || TIER_LIMITS.FREE;
+
+  if (metricKey === "resumes" || metricKey === "maxResumes") {
+    return currentCount < limits.maxResumes;
+  }
+  if (metricKey === "aiQuota" || metricKey === "aiQuotaMonthly") {
+    return currentCount < limits.aiQuotaMonthly;
+  }
+  return true;
+}
+
+/**
+ * Record usage stub function
+ */
+export function recordUsage(user, metricKey, amount = 1) {
+  // Client-side tracking or logging helper
+  console.log(`[Usage Recorded] ${metricKey}: +${amount} for tier ${getUserPlanTier(user)}`);
+  return true;
+}
+
+/**
+ * Check general entitlement for a feature key
  */
 export function canUseFeature(user, featureKey, context = {}) {
-  const tier = user?.subscriptionTier || "FREE";
+  const tier = getUserPlanTier(user);
   const limits = TIER_LIMITS[tier] || TIER_LIMITS.FREE;
 
   switch (featureKey) {
     case "CREATE_RESUME":
-      if (typeof context.currentResumeCount === "number") {
-        return context.currentResumeCount < limits.maxResumes;
-      }
-      return true;
+      return canCreateResume(user, context.currentResumeCount || 0);
 
-    case "AI_SUMMARY":
-      return true;
+    case "PREMIUM_TEMPLATES":
+      return limits.allowPremiumTemplates;
+
+    case "APPLY_TEMPLATE":
+      return canUseTemplate(user, context.templateId || context.template);
 
     case "ATS_ANALYSIS":
+    case "ATS_CHECKER":
       return limits.canUseAtsScoring;
+
+    case "AI_OPERATION":
+      return canUseAI(user, context.currentAiCount || 0);
 
     case "CAREER_TOOLS":
       return limits.canUseCareerTools;
 
-    case "PREMIUM_TEMPLATES":
-      return limits.allowedTemplates.includes("all");
-
     default:
       return true;
   }
-}
-
-export function getUserPlanName(user) {
-  return user?.subscriptionTier || "Free Plan";
 }

@@ -13,6 +13,9 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import GlobalApi from '../../service/GlobalApi';
+import BillingApi from '@/service/BillingApi';
+import { canUseTemplate } from '@/lib/entitlements';
+import UpgradeModal from '@/components/custom/UpgradeModal';
 import { useUser } from '@clerk/react';
 import { useNavigate } from 'react-router-dom';
 import { v4 as uuidv4 } from 'uuid';
@@ -28,6 +31,8 @@ import {
   Loader2,
   FileText,
   SlidersHorizontal,
+  Lock,
+  Crown,
 } from 'lucide-react';
 
 export default function TemplateGallery() {
@@ -38,6 +43,7 @@ export default function TemplateGallery() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [userResumes, setUserResumes] = useState([]);
+  const [userSub, setUserSub] = useState(null);
   const [loadingResumes, setLoadingResumes] = useState(false);
 
   // Modal States
@@ -47,23 +53,38 @@ export default function TemplateGallery() {
   const [newResumeTitle, setNewResumeTitle] = useState('');
   const [applying, setApplying] = useState(false);
   const [useSampleDataInPreview, setUseSampleDataInPreview] = useState(true);
+  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
 
-  // Load user's resumes if signed in
+  // Load user's resumes and subscription if signed in
   useEffect(() => {
-    if (userEmail) {
+    if (userEmail && user) {
       setLoadingResumes(true);
-      GlobalApi.GetUserResumes(userEmail)
-        .then((resp) => {
+      Promise.all([
+        GlobalApi.GetUserResumes(userEmail),
+        BillingApi.getSubscription(user.id),
+      ])
+        .then(([resp, subData]) => {
           setUserResumes(resp?.data?.data || []);
+          setUserSub(subData);
         })
         .catch((err) => {
-          console.error('Failed to load user resumes:', err);
+          console.error('Failed to load user data:', err);
         })
         .finally(() => {
           setLoadingResumes(false);
         });
     }
-  }, [userEmail]);
+  }, [userEmail, user]);
+
+  const handleSelectTemplate = (tmpl) => {
+    const allowed = canUseTemplate(userSub, tmpl.id);
+    if (!allowed) {
+      setUpgradeModalOpen(true);
+      return;
+    }
+    setUseTemplate(tmpl);
+    setNewResumeTitle(`${tmpl.name} Resume`);
+  };
 
   // Filter templates
   const filteredTemplates = TEMPLATES.filter((tmpl) => {
@@ -221,12 +242,17 @@ export default function TemplateGallery() {
                 <Button
                   size="sm"
                   className="gap-1.5 text-xs font-semibold shadow-md"
-                  onClick={() => {
-                    setUseTemplate(tmpl);
-                    setNewResumeTitle(`${tmpl.name} Resume`);
-                  }}
+                  onClick={() => handleSelectTemplate(tmpl)}
                 >
-                  <Check className="h-4 w-4" /> Use Template
+                  {tmpl.isPremium && !canUseTemplate(userSub, tmpl.id) ? (
+                    <>
+                      <Lock className="h-4 w-4 text-amber-300" /> Unlock Pro
+                    </>
+                  ) : (
+                    <>
+                      <Check className="h-4 w-4" /> Use Template
+                    </>
+                  )}
                 </Button>
               </div>
             </div>
@@ -235,8 +261,13 @@ export default function TemplateGallery() {
             <div className="p-5 space-y-3">
               <div className="flex justify-between items-start gap-2">
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">
-                    {tmpl.name}
+                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors flex items-center gap-2">
+                    <span>{tmpl.name}</span>
+                    {tmpl.isPremium && (
+                      <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500 text-white flex items-center gap-0.5">
+                        <Crown className="w-3 h-3" /> PRO
+                      </span>
+                    )}
                   </h3>
                   <p className="text-xs text-slate-500 line-clamp-2 mt-0.5">{tmpl.description}</p>
                 </div>
@@ -415,6 +446,14 @@ export default function TemplateGallery() {
           </DialogContent>
         </Dialog>
       )}
+
+      <UpgradeModal
+        open={upgradeModalOpen}
+        onClose={() => setUpgradeModalOpen(false)}
+        recommendedPlan="pro"
+        title="Premium Template Locked"
+        description="Upgrade your account to Pro or Premium to unlock all executive, corporate, and creative resume templates."
+      />
     </div>
   );
 }

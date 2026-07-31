@@ -4,12 +4,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { ResumeInfoContext } from '@/context/ResumeInfoContext';
 import { useParams } from 'react-router-dom';
 import GlobalApi from '../../../../../service/GlobalApi';
+import { AiApi } from '@/service/AiApi.js';
+import { AIWritingAssistant } from '@/components/custom/AIWritingAssistant';
 import { Brain, LoaderCircle } from 'lucide-react';
 import { toast } from 'sonner';
-import { AIChatSession } from '../../../../../service/AIModal';
-
-const promptText =
-  'Job Title: {jobTitle} , Depends on job title give me list of summery for 3 experience level, Mid Level and Freasher level in 3 -4 lines in array format, With summery and experience_level Field in JSON Format';
+import AiRewriteModal from '../AiRewriteModal';
 
 function Summery({ enabledNext, onAutosave }) {
   const { resumeInfo, setResumeInfo } = useContext(ResumeInfoContext);
@@ -41,18 +40,10 @@ function Summery({ enabledNext, onAutosave }) {
 
   const GenerateSummeryFromAI = async () => {
     setLoading(true);
-    const PROMPT = promptText.replace('{jobTitle}', resumeInfo?.jobTitle || 'Software Developer');
     try {
-      const result = await AIChatSession.sendMessage(PROMPT);
-      const rawText = result.response.text();
-      let parsed = [];
-      try {
-        parsed = JSON.parse(rawText);
-      } catch (e) {
-        console.error('Failed to parse JSON text from AI response', e);
-      }
-      setAiGenerateSummeryList(parsed);
-      toast.success('AI summary ideas generated!');
+      const result = await AiApi.generateSummary(resumeInfo, resumeInfo?.jobTitle || 'Software Developer');
+      setAiGenerateSummeryList(result || []);
+      toast.success('AI summary options generated!');
     } catch (err) {
       console.error(err);
       toast.error('Failed to generate summary suggestions');
@@ -86,22 +77,43 @@ function Summery({ enabledNext, onAutosave }) {
 
   return (
     <div className="p-5 shadow-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 border-t-primary border-t-4 space-y-4">
-      <div className="flex justify-between items-start">
+      <div className="flex justify-between items-start flex-wrap gap-2">
         <div>
           <h2 className="font-bold text-lg text-slate-900 dark:text-slate-100">Professional Summary</h2>
           <p className="text-xs text-slate-500">Craft a high-impact overview of your skills and career highlights</p>
         </div>
-        <Button
-          variant="outline"
-          onClick={GenerateSummeryFromAI}
-          type="button"
-          size="sm"
-          className="border-primary text-primary flex gap-2"
-          disabled={loading}
-        >
-          {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Brain className="h-4 w-4" />}
-          AI Suggestions
-        </Button>
+        <div className="flex items-center gap-2 flex-wrap">
+          <AiRewriteModal
+            currentText={summery}
+            onApply={(val) => {
+              setSummery(val);
+              setResumeInfo((prev) => ({ ...prev, summery: val }));
+              if (onAutosave) onAutosave({ summery: val });
+            }}
+            jobTitle={resumeInfo?.jobTitle}
+            buttonText="AI Rewrite"
+            buttonSize="sm"
+          />
+          <AIWritingAssistant
+            text={summery}
+            onApply={(val) => {
+              setSummery(val);
+              setResumeInfo((prev) => ({ ...prev, summery: val }));
+              if (onAutosave) onAutosave({ summery: val });
+            }}
+          />
+          <Button
+            variant="outline"
+            onClick={GenerateSummeryFromAI}
+            type="button"
+            size="sm"
+            className="border-primary text-primary flex gap-2"
+            disabled={loading}
+          >
+            {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Brain className="h-4 w-4" />}
+            AI Options
+          </Button>
+        </div>
       </div>
 
       <form onSubmit={onSave} className="space-y-3">
@@ -138,7 +150,7 @@ function Summery({ enabledNext, onAutosave }) {
                 className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-primary cursor-pointer transition-colors space-y-1 bg-slate-50/50 dark:bg-slate-800/50"
               >
                 <div className="text-xs font-bold text-primary capitalize">
-                  Level: {item?.experience_level || 'Mid Level'}
+                  Option {index + 1}: {item?.level || item?.experience_level || 'Professional'}
                 </div>
                 <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">{text}</p>
               </div>

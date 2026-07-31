@@ -36,7 +36,8 @@ export default function TemplateRenderer({
 
   return (
     <div
-      className={`template-renderer-container mx-auto shadow-md rounded-lg overflow-hidden transition-all duration-300 ${className}`}
+      id="print-area"
+      className={`template-renderer-container resume-container print-area mx-auto shadow-md rounded-lg overflow-hidden transition-all duration-300 ${className}`}
       style={{
         ...pageSizeStyle,
         transform: scale !== 1 ? `scale(${scale})` : undefined,
