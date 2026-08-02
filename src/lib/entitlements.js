@@ -31,9 +31,33 @@ export const TIER_LIMITS = {
 };
 
 /**
+ * Check if a given user object or identifier belongs to a platform administrator
+ */
+export function isUserAdmin(user) {
+  if (!user) return false;
+  if (user.isAdmin || user.role === "admin" || user.planId === "admin") return true;
+
+  const email = (
+    user.primaryEmailAddress?.emailAddress ||
+    user.email ||
+    user.userEmail ||
+    (typeof user === "string" ? user : "")
+  )
+    .toString()
+    .trim()
+    .toLowerCase();
+
+  const adminEmail = (import.meta.env?.VITE_ADMIN_EMAIL || "austinemakwaka254@gmail.com").trim().toLowerCase();
+  return Boolean(email && (email === adminEmail || email.includes("austinemakwaka254@gmail.com")));
+}
+
+/**
  * Normalizes user plan tier string to uppercase ('FREE' | 'PRO' | 'PREMIUM')
  */
 export function getUserPlanTier(user) {
+  if (isUserAdmin(user)) {
+    return "PREMIUM";
+  }
   const tier = user?.subscriptionTier || user?.planId || user?.plan || "FREE";
   return String(tier).toUpperCase();
 }
@@ -42,6 +66,9 @@ export function getUserPlanTier(user) {
  * Display name for user plan
  */
 export function getUserPlanName(user) {
+  if (isUserAdmin(user)) {
+    return "Administrator (Premium Unlimited)";
+  }
   const tier = getUserPlanTier(user);
   const config = getPlanConfig(tier.toLowerCase());
   return `${config.name} Plan`;
@@ -51,6 +78,7 @@ export function getUserPlanName(user) {
  * Check if user can create a new resume based on active plan limits
  */
 export function canCreateResume(user, currentResumeCount = 0) {
+  if (isUserAdmin(user)) return true;
   const tier = getUserPlanTier(user);
   const limits = TIER_LIMITS[tier] || TIER_LIMITS.FREE;
   return currentResumeCount < limits.maxResumes;
@@ -60,6 +88,7 @@ export function canCreateResume(user, currentResumeCount = 0) {
  * Check if user can apply a template
  */
 export function canUseTemplate(user, templateId) {
+  if (isUserAdmin(user)) return true;
   if (!templateId) return true;
   const template = typeof templateId === "string" ? getTemplateById(templateId) : templateId;
   if (!template || !template.isPremium) return true;
@@ -72,6 +101,7 @@ export function canUseTemplate(user, templateId) {
  * Check if user can execute an AI operation
  */
 export function canUseAI(user, currentAiCount = 0) {
+  if (isUserAdmin(user)) return true;
   const tier = getUserPlanTier(user);
   const limits = TIER_LIMITS[tier] || TIER_LIMITS.FREE;
   return currentAiCount < limits.aiQuotaMonthly;
@@ -81,6 +111,7 @@ export function canUseAI(user, currentAiCount = 0) {
  * Check usage limit for a specific metric
  */
 export function checkUsageLimit(user, metricKey, currentCount = 0) {
+  if (isUserAdmin(user)) return true;
   const tier = getUserPlanTier(user);
   const limits = TIER_LIMITS[tier] || TIER_LIMITS.FREE;
 
@@ -106,6 +137,8 @@ export function recordUsage(user, metricKey, amount = 1) {
  * Check general entitlement for a feature key
  */
 export function canUseFeature(user, featureKey, context = {}) {
+  if (isUserAdmin(user)) return true;
+
   const tier = getUserPlanTier(user);
   const limits = TIER_LIMITS[tier] || TIER_LIMITS.FREE;
 

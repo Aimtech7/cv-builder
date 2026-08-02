@@ -69,6 +69,11 @@ export const AiApi = {
     return res.data?.data;
   },
 
+  async scrapeLinkedInUrl(url, userId = "default_user") {
+    const res = await axios.post("/api/ai/scrape-linkedin-url", { url, userId });
+    return res.data?.data;
+  },
+
   async getUsage(userId = "default_user") {
     const res = await axios.get(`/api/ai/usage?userId=${encodeURIComponent(userId)}`);
     return res.data?.data;

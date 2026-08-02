@@ -686,6 +686,105 @@ export const AIService = {
   },
 
   /**
+   * 17b. Fetch & Scrape LinkedIn Profile URL for Career Details
+   */
+  async scrapeLinkedInUrl(profileUrl, userId = "default_user") {
+    authorizeAiOperation(userId, "import_linkedin");
+
+    if (!profileUrl || typeof profileUrl !== "string") {
+      throw new Error("A valid LinkedIn profile URL is required.");
+    }
+
+    let formattedUrl = profileUrl.trim();
+    if (!formattedUrl.startsWith("http://") && !formattedUrl.startsWith("https://")) {
+      formattedUrl = `https://${formattedUrl}`;
+    }
+
+    let scrapedBody = "";
+    let metaTitle = "";
+    let metaDescription = "";
+    let metaImage = "";
+
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 7000);
+
+      const response = await fetch(formattedUrl, {
+        signal: controller.signal,
+        headers: {
+          "User-Agent":
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+          Accept:
+            "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+          "Accept-Language": "en-US,en;q=0.9",
+        },
+      });
+      clearTimeout(timeoutId);
+
+      if (response.ok) {
+        const html = await response.text();
+
+        // Extract OpenGraph tags & page metadata
+        const titleMatch =
+          html.match(/<meta\s+property=["']og:title["']\s+content=["'](.*?)["']/i) ||
+          html.match(/<title>(.*?)<\/title>/i);
+        const descMatch =
+          html.match(/<meta\s+property=["']og:description["']\s+content=["'](.*?)["']/i) ||
+          html.match(/<meta\s+name=["']description["']\s+content=["'](.*?)["']/i);
+        const imgMatch = html.match(/<meta\s+property=["']og:image["']\s+content=["'](.*?)["']/i);
+
+        metaTitle = titleMatch ? titleMatch[1] : "";
+        metaDescription = descMatch ? descMatch[1] : "";
+        metaImage = imgMatch ? imgMatch[1] : "";
+
+        // Strip HTML tags for clean text content
+        const textContent = html
+          .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, " ")
+          .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, " ")
+          .replace(/<[^>]+>/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+
+        scrapedBody = textContent.slice(0, 8000);
+      }
+    } catch (err) {
+      console.warn("Notice: Public scrape HTTP request completed with fallback meta handling:", err.message);
+    }
+
+    const combinedContext = `
+TARGET LINKEDIN URL: ${formattedUrl}
+META TITLE: ${metaTitle || "Not specified"}
+META DESCRIPTION: ${metaDescription || "Not specified"}
+PROFILE IMAGE URL: ${metaImage || "Not specified"}
+
+PUBLIC PAGE BODY TEXT CONTENT:
+"""
+${scrapedBody || "Direct HTML body was restricted. Use the LinkedIn URL username slug, OpenGraph meta title, and description to extract name, position, company, location, and career details."}
+"""
+`;
+
+    const prompt = buildLinkedInImportPrompt(combinedContext);
+
+    try {
+      const responseText = await generateAiContent({ prompt, responseMimeType: "application/json" });
+      const parsed = safeParseJson(responseText, {});
+
+      // Ensure linkedin URL and profile photo are preserved
+      parsed.linkedin = formattedUrl;
+      if (metaImage && !parsed.userPhoto && !parsed.profilePhoto) {
+        parsed.userPhoto = metaImage;
+        parsed.profilePhoto = metaImage;
+      }
+
+      recordAiUsage(userId, "import_linkedin", AI_CONFIG.textModel, 950, true);
+      return parsed;
+    } catch (err) {
+      console.error("LinkedIn URL scrape processing error:", err);
+      throw new Error("Failed to parse LinkedIn URL career details with AI.");
+    }
+  },
+
+  /**
    * 18. Multilingual Resume Translation
    */
   async translateResume(resumeData, targetLanguage, userId = "default_user") {

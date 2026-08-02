@@ -392,7 +392,7 @@ export default function Billing() {
         open={upgradeModalOpen}
         onClose={() => setUpgradeModalOpen(false)}
         recommendedPlan={targetUpgradePlan}
-        title="Upgrade Your SaaS Plan"
+        title="Upgrade Your Plan"
         description="Select a plan tier below to process secure transaction via Paystack."
       />
     </div>

@@ -50,7 +50,7 @@ function Settings() {
       {/* Title */}
       <div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Account Settings</h1>
-        <p className="text-sm text-slate-500">Manage your SaaS profile, target roles, and security settings.</p>
+        <p className="text-sm text-slate-500">Manage your profile, target roles, and security settings.</p>
       </div>
 
       {/* Tabs */}

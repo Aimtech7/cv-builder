@@ -60,7 +60,7 @@ let adminStore = {
     PREMIUM: 500,
   },
   systemSettings: {
-    platformName: "AI CV Builder SaaS",
+    platformName: "AI CV Builder",
     supportEmail: "support@aicvbuilder.com",
     maintenanceMode: false,
     announcement: {

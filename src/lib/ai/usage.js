@@ -9,6 +9,18 @@ const rateLimitStore = new Map();
  * Checks if a request exceeds rate limits (e.g., 15 requests per minute per identifier).
  */
 export function checkRateLimit(identifier = "anonymous") {
+  const adminEmail = (process.env.ADMIN_EMAIL || "austinemakwaka254@gmail.com").trim().toLowerCase();
+  const normalizedId = (identifier || "").toString().trim().toLowerCase();
+
+  // Admin account is never rate-limited
+  if (
+    normalizedId === adminEmail ||
+    normalizedId.includes("austinemakwaka254@gmail.com") ||
+    normalizedId === "admin"
+  ) {
+    return { allowed: true, remaining: 999 };
+  }
+
   const now = Date.now();
   const windowMs = AI_CONFIG.rateLimit.windowMs;
   const maxRequests = AI_CONFIG.rateLimit.maxRequests;
@@ -32,6 +44,26 @@ export function checkRateLimit(identifier = "anonymous") {
  * Gets current usage count and limit for a user
  */
 export function getUserQuotaStatus(userId = "default_user", explicitPlan = null) {
+  const adminEmail = (process.env.ADMIN_EMAIL || "austinemakwaka254@gmail.com").trim().toLowerCase();
+  const normalizedId = (userId || "").toString().trim().toLowerCase();
+  const isAdmin =
+    normalizedId === adminEmail ||
+    normalizedId.includes("austinemakwaka254@gmail.com") ||
+    normalizedId === "admin";
+
+  if (isAdmin) {
+    const userRecord = usageStore.get(userId) || { count: 0, history: [] };
+    return {
+      userId,
+      plan: "PREMIUM",
+      usedCount: userRecord.count,
+      limit: 999999,
+      remaining: 999999,
+      isExceeded: false,
+      isAdmin: true,
+    };
+  }
+
   let plan = explicitPlan;
   if (!plan) {
     try {

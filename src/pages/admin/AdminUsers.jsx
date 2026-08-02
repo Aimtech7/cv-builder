@@ -342,7 +342,7 @@ export default function AdminUsers() {
 
             <p className="text-xs text-slate-300 leading-relaxed">
               {modalUser.status === "SUSPENDED"
-                ? "Reactivating this account will restore full access to protected SaaS features and resume generation."
+                ? "Reactivating this account will restore full access to protected features and resume generation."
                 : "Suspended users are blocked from generating AI resumes, managing applications, or accessing pro features."}
             </p>
 

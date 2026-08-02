@@ -61,7 +61,7 @@ export default function UpgradeModal({ open, onClose, title, description, recomm
             <Crown className="w-6 h-6" />
           </div>
           <DialogTitle className="text-xl font-bold tracking-tight">
-            {title || "Unlock Premium SaaS Capabilities"}
+            {title || "Unlock Premium Features"}
           </DialogTitle>
           <DialogDescription className="text-sm text-slate-600 dark:text-slate-400">
             {description || "Upgrade your plan to unlock premium templates, higher AI limits, and advanced career tools."}

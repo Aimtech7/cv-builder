@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
+import { printResume } from "@/lib/printUtils";
 import {
   FileText,
   ArrowLeft,
@@ -225,7 +226,10 @@ export default function CoverLetterEditor() {
   };
 
   const handlePrint = () => {
-    window.print();
+    const docTitle = letterData?.companyName
+      ? `Cover_Letter_${letterData.companyName.replace(/\s+/g, '_')}`
+      : 'Cover_Letter';
+    printResume(docTitle);
   };
 
   if (loading) {

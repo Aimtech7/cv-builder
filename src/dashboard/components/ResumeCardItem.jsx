@@ -17,6 +17,7 @@ import {
   Globe,
   BarChart2,
   Languages,
+  Linkedin,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -54,6 +55,7 @@ import ShareResumeModal from '@/components/modals/ShareResumeModal';
 import PortfolioGeneratorModal from '@/components/modals/PortfolioGeneratorModal';
 import ResumeAnalyticsModal from '@/components/modals/ResumeAnalyticsModal';
 import TranslateResumeModal from '@/components/modals/TranslateResumeModal';
+import ExportToLinkedInModal from '@/components/modals/ExportToLinkedInModal';
 
 function ResumeCardItem({ resume, refreshData }) {
   const navigate = useNavigate();
@@ -70,6 +72,7 @@ function ResumeCardItem({ resume, refreshData }) {
   const [portfolioModalOpen, setPortfolioModalOpen] = useState(false);
   const [analyticsModalOpen, setAnalyticsModalOpen] = useState(false);
   const [translateModalOpen, setTranslateModalOpen] = useState(false);
+  const [linkedInModalOpen, setLinkedInModalOpen] = useState(false);
 
   const completion = calculateResumeCompletion(resume);
   const templateMeta = getTemplateById(resume?.templateId);
@@ -219,6 +222,9 @@ function ResumeCardItem({ resume, refreshData }) {
               <DropdownMenuItem onClick={() => setShareModalOpen(true)}>
                 <Share2 className="h-3.5 w-3.5 mr-2 text-indigo-500" /> Share & Public Link
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setLinkedInModalOpen(true)}>
+                <Linkedin className="h-3.5 w-3.5 mr-2 text-sky-600 fill-current" /> Export to LinkedIn
+              </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setPortfolioModalOpen(true)}>
                 <Globe className="h-3.5 w-3.5 mr-2 text-emerald-500" /> Portfolio Website
               </DropdownMenuItem>
@@ -287,8 +293,8 @@ function ResumeCardItem({ resume, refreshData }) {
               <AlertCircle className="h-5 w-5" /> Delete Resume
             </AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete <strong className="text-slate-800 dark:text-slate-200">"{resume.title}"</strong>?
-              This action cannot be undone and will permanently remove this resume from your account. Your SaaS account will remain active.
+              Are you sure you want to delete <strong className="text-slate-800 dark:text-slate-200">&quot;{resume.title}&quot;</strong>?
+              This action cannot be undone and will permanently remove this resume from your account. Your account will remain active.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -313,6 +319,11 @@ function ResumeCardItem({ resume, refreshData }) {
         onOpenChange={setTranslateModalOpen}
         resume={resume}
         onTranslated={() => refreshData && refreshData()}
+      />
+      <ExportToLinkedInModal
+        open={linkedInModalOpen}
+        onOpenChange={setLinkedInModalOpen}
+        resume={resume}
       />
     </div>
   );

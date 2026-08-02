@@ -39,7 +39,7 @@ function Home() {
         </h1>
 
         <p className="mb-8 text-base sm:text-lg font-normal text-slate-600 dark:text-slate-400 max-w-2xl">
-          Create, edit, and export tailored CVs in minutes. Powered by modern AI assistance and a secure SaaS foundation.
+          Create, edit, and export tailored CVs in minutes. Powered by modern AI assistance and a secure platform foundation.
         </p>
 
         <div className="flex flex-col sm:flex-row justify-center gap-4 w-full max-w-md">

@@ -3,11 +3,42 @@
 @tailwind utilities;
 
 @media print {
-  #no-print, header, nav, .no-print, sidebar, aside, button, .print-hidden {
+  #no-print,
+  header,
+  nav,
+  footer,
+  .no-print,
+  sidebar,
+  aside,
+  button,
+  .print-hidden,
+  [data-no-print],
+  .toast,
+  [role="dialog"] {
     display: none !important;
   }
 
-  #print-area, .resume-container, .print-area {
+  html,
+  body,
+  #root,
+  .dark {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-scheme: light !important;
+  }
+
+  #print-area,
+  .resume-container,
+  .print-area,
+  .template-renderer-container {
     display: block !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -15,27 +46,31 @@
     padding: 0 !important;
     box-shadow: none !important;
     border: none !important;
+    border-radius: 0 !important;
+    transform: none !important;
+    background-color: #ffffff !important;
   }
 
-  body {
-    margin: 0 !important;
-    padding: 0 !important;
-    box-shadow: none !important;
-    background: #ffffff !important;
-    color: #000000 !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
+  a {
+    text-decoration: none !important;
+    color: inherit !important;
   }
 
-  .resume-section-break {
+  .resume-section-break,
+  section,
+  .avoid-break,
+  .break-inside-avoid,
+  article,
+  tr,
+  li {
     break-inside: avoid;
     page-break-inside: avoid;
   }
 }
 
 @page {
-  size: A4;
-  margin: 10mm;
+  size: A4 portrait;
+  margin: 0mm;
 }
 
 .rsw-ce ul {

@@ -322,7 +322,7 @@ export function getCareerProfile(userId) {
     userId: uid,
     targetJobTitle: "Full Stack Software Engineer",
     careerLevel: "Mid-Senior Level",
-    preferredIndustries: "Technology, FinTech, SaaS",
+    preferredIndustries: "Technology, FinTech, Software",
     preferredLocations: "Nairobi, Hybrid, Remote",
     employmentTypes: "Full-time",
     skills: "React, Node.js, TypeScript, Python, PostgreSQL, REST APIs",

@@ -74,7 +74,7 @@ export default function Pricing() {
         {/* Title & Toggle */}
         <div className="text-center max-w-3xl mx-auto space-y-4 mb-12">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold">
-            <Sparkles className="w-3.5 h-3.5" /> Simple, Transparent SaaS Pricing in KES
+            <Sparkles className="w-3.5 h-3.5" /> Simple, Transparent Pricing in KES
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
             Accelerate Your Job Search with <span className="text-primary">AI Power</span>

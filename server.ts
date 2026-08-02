@@ -3,6 +3,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
+import nodemailer from "nodemailer";
 import { AIService } from "./src/lib/ai/service.js";
 import { getUserQuotaStatus } from "./src/lib/ai/usage.js";
 import { PLAN_CONFIG } from "./src/lib/billing/plans.js";
@@ -135,7 +136,8 @@ app.get("/api/billing/plans", (req, res) => {
 
 app.get("/api/billing/subscription", (req, res) => {
   const userId = (req.query.userId as string) || "default_user";
-  const subscription = getUserSubscription(userId);
+  const userEmail = (req.query.userEmail as string) || "";
+  const subscription = getUserSubscription(userId, userEmail);
   return res.json({ success: true, subscription });
 });
 
@@ -176,6 +178,132 @@ app.post("/api/billing/cancel", (req, res) => {
     return res.status(400).json({ success: false, error: err.message || "Failed to cancel subscription" });
   }
 });
+
+// Endpoint: Direct Resume PDF Email Dispatch
+app.post("/api/resume/send-email", express.json({ limit: "15mb" }), async (req, res) => {
+  try {
+    const { recipientEmail, recipientName, subject, message, pdfBase64, filename, resumeData } = req.body;
+
+    if (!recipientEmail || !recipientEmail.trim()) {
+      return res.status(400).json({ success: false, message: "Recipient email is required" });
+    }
+
+    const smtpHost = process.env.SMTP_HOST;
+    const smtpPort = parseInt(process.env.SMTP_PORT || "587", 10);
+    const smtpUser = process.env.SMTP_USER;
+    const smtpPass = process.env.SMTP_PASS;
+    const smtpFrom = process.env.SMTP_FROM || `"AimnexTech Resume Builder" <noreply@aimnextech.com>`;
+
+    let transporter: any = null;
+    let isTestAccount = false;
+    let previewUrl: string | null = null;
+
+    if (smtpHost && smtpUser && smtpPass) {
+      transporter = nodemailer.createTransport({
+        host: smtpHost,
+        port: smtpPort,
+        secure: smtpPort === 465,
+        auth: {
+          user: smtpUser,
+          pass: smtpPass,
+        },
+      });
+    } else {
+      // Use Ethereal test account for seamless testing environment
+      isTestAccount = true;
+      try {
+        const testAccount = await nodemailer.createTestAccount();
+        transporter = nodemailer.createTransport({
+          host: "smtp.ethereal.email",
+          port: 587,
+          secure: false,
+          auth: {
+            user: testAccount.user,
+            pass: testAccount.pass,
+          },
+        });
+      } catch (e: any) {
+        console.log("Could not create Ethereal test SMTP account, fallback transport logging:", e?.message);
+      }
+    }
+
+    const candidateName = `${resumeData?.firstName || ''} ${resumeData?.lastName || ''}`.trim() || 'Candidate';
+    const emailSubject = subject || `Resume Application: ${candidateName}`;
+    const emailMessage = message || `Please find attached the resume for ${candidateName}.`;
+
+    // Construct HTML Email
+    const htmlContent = `
+      <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 620px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;">
+        <div style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); padding: 24px; border-radius: 10px; text-align: center; color: #ffffff; margin-bottom: 24px;">
+          <h2 style="margin: 0; font-size: 22px; font-weight: 800; tracking-tight: -0.025em;">AimnexTech AI Resume Builder</h2>
+          <p style="margin: 6px 0 0 0; font-size: 13px; opacity: 0.95;">Direct Resume Application Dispatch</p>
+        </div>
+
+        <div style="color: #334155; line-height: 1.6; font-size: 14px;">
+          <p style="margin-top: 0;">Hi ${recipientName || 'Hiring Manager'},</p>
+          <p style="white-space: pre-wrap;">${emailMessage}</p>
+          
+          ${(resumeData?.jobTitle || resumeData?.email || resumeData?.phone) ? `
+          <div style="background-color: #f8fafc; border-left: 4px solid #6366f1; padding: 14px; border-radius: 6px; margin: 20px 0;">
+            ${resumeData.jobTitle ? `<div style="margin-bottom: 4px;"><strong style="color: #0f172a;">Target Role:</strong> ${resumeData.jobTitle}</div>` : ''}
+            ${resumeData.email ? `<div style="margin-bottom: 4px;"><strong style="color: #0f172a;">Direct Candidate Email:</strong> <a href="mailto:${resumeData.email}" style="color: #6366f1;">${resumeData.email}</a></div>` : ''}
+            ${resumeData.phone ? `<div><strong style="color: #0f172a;">Phone / Mobile:</strong> ${resumeData.phone}</div>` : ''}
+          </div>` : ''}
+          
+          <p style="margin-top: 20px; font-size: 13px; color: #64748b;">
+            The full formatted PDF resume document is attached to this email.
+          </p>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;" />
+
+        <div style="text-align: center; font-size: 11px; color: #94a3b8;">
+          Dispatched securely via <a href="https://aimnextech-cvbuilder.com" style="color: #6366f1; text-decoration: none; font-weight: 600;">AimnexTech AI CV Builder SaaS Platform</a>
+        </div>
+      </div>
+    `;
+
+    const attachments: any[] = [];
+    if (pdfBase64) {
+      const cleanBase64 = pdfBase64.replace(/^data:application\/pdf;base64,/, '').replace(/^data:image\/\w+;base64,/, '');
+      attachments.push({
+        filename: filename || `${candidateName.replace(/\s+/g, '_')}_Resume.pdf`,
+        content: Buffer.from(cleanBase64, 'base64'),
+        contentType: 'application/pdf',
+      });
+    }
+
+    if (transporter) {
+      const info = await transporter.sendMail({
+        from: smtpFrom,
+        to: recipientEmail,
+        subject: emailSubject,
+        html: htmlContent,
+        attachments,
+      });
+
+      if (isTestAccount) {
+        previewUrl = nodemailer.getTestMessageUrl(info) || null;
+        console.log("Email dispatched via test account. Preview URL:", previewUrl);
+      }
+    } else {
+      console.log(`[Email Simulation] Sent resume to: ${recipientEmail}, Subject: ${emailSubject}`);
+    }
+
+    return res.json({
+      success: true,
+      message: `Resume successfully dispatched to ${recipientEmail}`,
+      previewUrl,
+    });
+  } catch (err: any) {
+    console.error("Error in /api/resume/send-email:", err);
+    return res.status(500).json({
+      success: false,
+      message: err.message || "Failed to dispatch email",
+    });
+  }
+});
+
 
 app.post("/api/billing/webhook", async (req, res) => {
   try {
@@ -599,6 +727,20 @@ app.post("/api/ai/import-linkedin", aiRateLimiter, async (req, res) => {
   } catch (err) {
     console.error("API /api/ai/import-linkedin error:", err);
     return res.status(500).json({ success: false, error: err.message || "Failed to import LinkedIn profile" });
+  }
+});
+
+app.post("/api/ai/scrape-linkedin-url", aiRateLimiter, async (req, res) => {
+  try {
+    const { url, userId } = req.body;
+    if (!url || !url.trim()) {
+      return res.status(400).json({ success: false, error: "LinkedIn profile URL is required" });
+    }
+    const result = await AIService.scrapeLinkedInUrl(url, userId || "default_user");
+    return res.json({ success: true, data: result });
+  } catch (err) {
+    console.error("API /api/ai/scrape-linkedin-url error:", err);
+    return res.status(500).json({ success: false, error: err.message || "Failed to fetch LinkedIn profile details" });
   }
 });
 

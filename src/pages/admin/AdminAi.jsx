@@ -157,7 +157,7 @@ export default function AdminAi() {
           <CardHeader>
             <CardTitle className="text-sm font-bold text-slate-200">AI Feature Usage Breakdown</CardTitle>
             <CardDescription className="text-xs text-slate-400">
-              Distribution of AI calls by specific SaaS tools.
+              Distribution of AI calls by specific tools.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">

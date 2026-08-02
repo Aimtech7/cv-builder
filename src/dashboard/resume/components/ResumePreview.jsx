@@ -34,7 +34,7 @@ function ResumePreview() {
   return (
     <div className="w-full flex flex-col items-center gap-3">
       {/* Quick Preset Template Switcher Bar */}
-      <div className="w-full flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs bg-white/60 dark:bg-slate-900/60 p-2 rounded-xl border border-slate-200/80 dark:border-slate-800">
+      <div className="w-full flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs bg-white/60 dark:bg-slate-900/60 p-2 rounded-xl border border-slate-200/80 dark:border-slate-800 no-print print:hidden">
         <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0 flex items-center gap-1 pr-1">
           <LayoutTemplate className="w-3.5 h-3.5 text-primary" /> Preset:
         </span>

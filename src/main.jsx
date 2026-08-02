@@ -4,6 +4,7 @@ import App from './App.jsx';
 import './index.css';
 import { RouterProvider, createBrowserRouter } from 'react-router-dom';
 import { ClerkProvider } from '@clerk/react';
+import { ThemeProvider } from 'next-themes';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import SignInPage from './auth/sign-in/index.jsx';
 import SignUpPage from './auth/sign-up/index.jsx';
@@ -270,16 +271,18 @@ function AppRoot() {
   }
 
   return (
-    <ClerkProvider
-      publishableKey={PUBLISHABLE_KEY}
-      afterSignOutUrl="/"
-      fallbackRedirectUrl="/dashboard"
-      forceRedirectUrl="/dashboard"
-      signInFallbackRedirectUrl="/dashboard"
-      signUpFallbackRedirectUrl="/dashboard"
-    >
-      <RouterProvider router={router} />
-    </ClerkProvider>
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+      <ClerkProvider
+        publishableKey={PUBLISHABLE_KEY}
+        afterSignOutUrl="/"
+        fallbackRedirectUrl="/dashboard"
+        forceRedirectUrl="/dashboard"
+        signInFallbackRedirectUrl="/dashboard"
+        signUpFallbackRedirectUrl="/dashboard"
+      >
+        <RouterProvider router={router} />
+      </ClerkProvider>
+    </ThemeProvider>
   );
 }
 

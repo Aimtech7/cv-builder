@@ -293,6 +293,16 @@ export default function ClassicTraditional({ resume, designSettings }) {
     <div className={`p-8 sm:p-12 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 ${fontClass}`}>
       {/* Header */}
       <header className="text-center pb-6 mb-6 border-b-2" style={{ borderColor: accentColor }}>
+        {norm.userPhoto && (
+          <div className="flex justify-center mb-3">
+            <img
+              src={norm.userPhoto}
+              alt={`${norm.firstName} ${norm.lastName}`}
+              className="w-20 h-20 rounded-full object-cover border-2 shadow-sm"
+              style={{ borderColor: accentColor }}
+            />
+          </div>
+        )}
         <h1 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-wide text-slate-900 dark:text-slate-100 mb-1">
           {norm.firstName} {norm.lastName}
         </h1>

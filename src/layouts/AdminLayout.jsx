@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { useUser, UserButton } from "@clerk/react";
+import ThemeToggle from "@/components/custom/ThemeToggle";
 import {
   LayoutDashboard,
   Users,
@@ -160,6 +161,7 @@ export default function AdminLayout() {
             >
               <ArrowLeft className="w-3.5 h-3.5" /> User Dashboard
             </Link>
+            <ThemeToggle size="sm" />
             <UserButton />
           </div>
         </header>

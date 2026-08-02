@@ -43,8 +43,38 @@ function getPaystackSecretKey() {
 /**
  * Get active user subscription (defaults to FREE plan if none exists)
  */
-export function getUserSubscription(userId = "default_user") {
-  const sub = memoryStore.subscriptions[userId];
+export function getUserSubscription(userId = "default_user", userEmail = "") {
+  const adminEmail = (process.env.ADMIN_EMAIL || "austinemakwaka254@gmail.com").trim().toLowerCase();
+  const normalizedId = (userId || "").toString().trim().toLowerCase();
+  const normalizedEmail = (userEmail || "").toString().trim().toLowerCase();
+
+  // Platform Administrator always gets full Premium subscription with no limitations
+  if (
+    normalizedId === adminEmail ||
+    normalizedEmail === adminEmail ||
+    normalizedId.includes("austinemakwaka254@gmail.com") ||
+    normalizedEmail.includes("austinemakwaka254@gmail.com") ||
+    normalizedId === "admin"
+  ) {
+    return {
+      id: `sub_admin_${userId}`,
+      userId,
+      provider: "system",
+      planId: "premium",
+      status: "ACTIVE",
+      billingInterval: "yearly",
+      amount: 0,
+      currency: "KES",
+      currentPeriodStart: new Date().toISOString(),
+      currentPeriodEnd: null, // Admin subscription never expires
+      cancelAtPeriodEnd: false,
+      isAdmin: true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+  }
+
+  const sub = memoryStore.subscriptions[userId] || (userEmail ? memoryStore.subscriptions[userEmail] : null);
   const now = new Date();
 
   if (!sub) {

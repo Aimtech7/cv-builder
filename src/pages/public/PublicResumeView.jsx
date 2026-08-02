@@ -5,12 +5,16 @@ import {
   recordPublicView,
   recordPublicDownload,
 } from '@/lib/publicService';
+import { updateMetaTags } from '@/lib/seo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Lock, FileText, Download, AlertCircle, Eye, ShieldCheck } from 'lucide-react';
+import { Lock, FileText, Download, AlertCircle, Eye, ShieldCheck, Mail } from 'lucide-react';
 import { toast } from 'sonner';
 
 import TemplateRenderer from '@/templates/TemplateRenderer';
+import { printResume } from '@/lib/printUtils';
+import SendResumeEmailModal from '@/components/modals/SendResumeEmailModal';
+
 
 export default function PublicResumeView() {
   const { slug } = useParams();
@@ -21,6 +25,8 @@ export default function PublicResumeView() {
   const [errorMsg, setErrorMsg] = useState('');
   const [resumeData, setResumeData] = useState(null);
   const [settings, setSettings] = useState(null);
+  const [sendEmailOpen, setSendEmailOpen] = useState(false);
+
 
   const loadPublicResume = (pass = '') => {
     setLoading(true);
@@ -48,6 +54,27 @@ export default function PublicResumeView() {
     }
   }, [slug]);
 
+  useEffect(() => {
+    if (resumeData) {
+      const candidateName = `${resumeData.firstName || ''} ${resumeData.lastName || ''}`.trim() || 'Professional';
+      const jobTitle = resumeData.jobTitle || 'CV & Resume';
+      const pageTitle = `${candidateName} — ${jobTitle} | Official Resume`;
+      const desc = resumeData.summery || `View the official professional resume, skills, and experience of ${candidateName}.`;
+      const photo = resumeData.userPhoto || resumeData.userProfileImage || '';
+      const skillsStr = (resumeData.skills || []).map((s) => s.name || s).join(', ');
+
+      updateMetaTags({
+        title: pageTitle,
+        description: desc,
+        image: photo,
+        url: window.location.href,
+        type: 'profile',
+        author: candidateName,
+        keywords: `${candidateName}, ${jobTitle}, resume, CV, portfolio${skillsStr ? `, ${skillsStr}` : ''}`,
+      });
+    }
+  }, [resumeData]);
+
   const handlePasswordSubmit = (e) => {
     e.preventDefault();
     if (!password) return;
@@ -58,7 +85,10 @@ export default function PublicResumeView() {
     if (slug) {
       recordPublicDownload(slug);
     }
-    window.print();
+    const name = resumeData?.firstName && resumeData?.lastName 
+      ? `${resumeData.firstName}_${resumeData.lastName}_Resume`
+      : resumeData?.title || 'Resume';
+    printResume(name);
   };
 
   if (loading) {
@@ -129,15 +159,29 @@ export default function PublicResumeView() {
           )}
         </div>
 
-        <Button onClick={handleDownloadPdf} size="sm" className="bg-indigo-600 hover:bg-indigo-700 text-white gap-2 text-xs">
-          <Download className="h-4 w-4" /> Save / Download PDF
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button onClick={handleDownloadPdf} size="sm" className="bg-indigo-600 hover:bg-indigo-700 text-white gap-2 text-xs font-semibold">
+            <Download className="h-4 w-4" /> Save PDF
+          </Button>
+
+          <Button onClick={() => setSendEmailOpen(true)} size="sm" variant="outline" className="gap-2 text-xs font-semibold">
+            <Mail className="h-4 w-4 text-primary" /> Email PDF
+          </Button>
+        </div>
       </div>
 
       {/* Main Resume Canvas Render */}
-      <div className="max-w-4xl mx-auto bg-white shadow-xl rounded-xl overflow-hidden print:shadow-none print:rounded-none">
+      <div id="print-area" className="max-w-4xl mx-auto bg-white shadow-xl rounded-xl overflow-hidden print:shadow-none print:rounded-none">
         <TemplateRenderer templateId={templateId} resume={resumeData} />
       </div>
+
+      <SendResumeEmailModal
+        open={sendEmailOpen}
+        onOpenChange={setSendEmailOpen}
+        resumeData={resumeData}
+        elementId="print-area"
+      />
     </div>
   );
 }
+

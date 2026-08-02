@@ -12,17 +12,27 @@ export default function ExecutiveBold({ resume, designSettings }) {
   return (
     <div className={`p-8 sm:p-12 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 ${fontClass}`}>
       {/* Header */}
-      <header className="border-b-2 pb-6 mb-6" style={{ borderColor: accentColor }}>
-        <h1 className="text-3xl sm:text-4xl font-black uppercase tracking-wider text-slate-900 dark:text-slate-100">
-          {norm.firstName} {norm.lastName}
-        </h1>
-        {norm.jobTitle && <p className="text-sm font-bold uppercase tracking-widest mt-1" style={{ color: accentColor }}>{norm.jobTitle}</p>}
-        <div className="flex flex-wrap gap-4 text-xs font-sans text-slate-500 mt-3">
-          {norm.email && <span>{norm.email}</span>}
-          {norm.phone && <span>{norm.phone}</span>}
-          {(norm.city || norm.country) && <span>{[norm.city, norm.country].filter(Boolean).join(', ')}</span>}
-          {norm.linkedin && <span>{norm.linkedin}</span>}
+      <header className="border-b-2 pb-6 mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4" style={{ borderColor: accentColor }}>
+        <div>
+          <h1 className="text-3xl sm:text-4xl font-black uppercase tracking-wider text-slate-900 dark:text-slate-100">
+            {norm.firstName} {norm.lastName}
+          </h1>
+          {norm.jobTitle && <p className="text-sm font-bold uppercase tracking-widest mt-1" style={{ color: accentColor }}>{norm.jobTitle}</p>}
+          <div className="flex flex-wrap gap-4 text-xs font-sans text-slate-500 mt-3">
+            {norm.email && <span>{norm.email}</span>}
+            {norm.phone && <span>{norm.phone}</span>}
+            {(norm.city || norm.country) && <span>{[norm.city, norm.country].filter(Boolean).join(', ')}</span>}
+            {norm.linkedin && <span>{norm.linkedin}</span>}
+          </div>
         </div>
+        {norm.userPhoto && (
+          <img
+            src={norm.userPhoto}
+            alt={`${norm.firstName} ${norm.lastName}`}
+            className="w-24 h-24 rounded-lg object-cover border-2 shadow-md shrink-0"
+            style={{ borderColor: accentColor }}
+          />
+        )}
       </header>
 
       <main className="space-y-6">

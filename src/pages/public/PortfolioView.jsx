@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { getPortfolioBySlug } from '@/lib/publicService';
+import { updateMetaTags } from '@/lib/seo';
 import { Button } from '@/components/ui/button';
 import {
   Briefcase,
@@ -33,6 +34,30 @@ export default function PortfolioView() {
       setLoading(false);
     }
   }, [slug]);
+
+  useEffect(() => {
+    if (data?.resume) {
+      const { resume, config } = data;
+      const candidateName = `${resume.firstName || ''} ${resume.lastName || ''}`.trim() || 'Professional';
+      const jobTitle = resume.jobTitle || 'Portfolio';
+      const customTagline = config?.customTagline || resume.summery || '';
+
+      const pageTitle = `${candidateName} — ${jobTitle} | Personal Portfolio`;
+      const desc = customTagline || `Explore ${candidateName}'s projects, work experience, and developer portfolio.`;
+      const photo = resume.userPhoto || resume.userProfileImage || '';
+      const skillsStr = (resume.skills || []).map((s) => s.name || s).join(', ');
+
+      updateMetaTags({
+        title: pageTitle,
+        description: desc,
+        image: photo,
+        url: window.location.href,
+        type: 'website',
+        author: candidateName,
+        keywords: `${candidateName}, ${jobTitle}, developer portfolio, projects, software engineer${skillsStr ? `, ${skillsStr}` : ''}`,
+      });
+    }
+  }, [data]);
 
   if (loading) {
     return (
@@ -206,7 +231,7 @@ export default function PortfolioView() {
       )}
 
       <footer className="border-t border-slate-800/80 py-8 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} {resume.firstName} {resume.lastName}. Built with AI CV Builder SaaS.
+        © {new Date().getFullYear()} {resume.firstName} {resume.lastName}. Built with AI CV Builder.
       </footer>
     </div>
   );

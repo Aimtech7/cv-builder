@@ -169,7 +169,7 @@ export default function TemplateGallery() {
       <div className="bg-gradient-to-r from-indigo-900 via-slate-900 to-slate-950 p-6 sm:p-10 rounded-2xl text-white shadow-xl relative overflow-hidden border border-slate-800">
         <div className="relative z-10 max-w-3xl space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-white text-xs font-semibold backdrop-blur-xs">
-            <Sparkles className="h-3.5 w-3.5 text-amber-400" /> Phase 3 — Template Engine Active
+            <Sparkles className="h-3.5 w-3.5 text-amber-400" /> Template Engine Active
           </div>
           <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
             Professional Resume & CV Templates

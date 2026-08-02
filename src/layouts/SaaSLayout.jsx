@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { UserButton, useUser } from '@clerk/react';
 import APP_CONFIG from '@/config/appConfig';
+import ThemeToggle from '@/components/custom/ThemeToggle';
 
 function SaaSLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -144,11 +145,12 @@ function SaaSLayout() {
             
             <div className="hidden sm:flex items-center gap-2 text-xs text-slate-500">
               <ShieldCheck className="h-4 w-4 text-emerald-500" />
-              <span>SaaS Security Layer Active</span>
+              <span>Security Layer Active</span>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
+            <ThemeToggle showLabel={false} />
             <UserButton />
           </div>
         </header>

@@ -13,6 +13,8 @@ import {
 } from '@/lib/autoSaveStorage';
 import { printResume } from '@/lib/printUtils';
 import TemplateSelectorModal from '@/templates/TemplateSelectorModal';
+import SendResumeEmailModal from '@/components/modals/SendResumeEmailModal';
+import ExportToLinkedInModal from '@/components/modals/ExportToLinkedInModal';
 import {
   CheckCircle2,
   Clock,
@@ -24,6 +26,8 @@ import {
   Printer,
   LayoutTemplate,
   ExternalLink,
+  Mail,
+  Linkedin,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -36,6 +40,8 @@ function EditResume() {
   const [isLoadedFromLocal, setIsLoadedFromLocal] = useState(false);
   const [isPreviewMode, setIsPreviewMode] = useState(false);
   const [openTemplateModal, setOpenTemplateModal] = useState(false);
+  const [sendEmailOpen, setSendEmailOpen] = useState(false);
+  const [linkedInModalOpen, setLinkedInModalOpen] = useState(false);
 
   const initialLoadedRef = useRef(false);
   const saveTimeoutRef = useRef(null);
@@ -184,6 +190,26 @@ function EditResume() {
                   <span>Print / Save PDF</span>
                 </Button>
 
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSendEmailOpen(true)}
+                  className="bg-indigo-900/80 hover:bg-indigo-800 text-white border-indigo-700 text-xs gap-1.5 cursor-pointer"
+                >
+                  <Mail className="h-3.5 w-3.5 text-indigo-300" />
+                  <span>Email PDF</span>
+                </Button>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setLinkedInModalOpen(true)}
+                  className="bg-sky-900/80 hover:bg-sky-800 text-white border-sky-700 text-xs gap-1.5 cursor-pointer"
+                >
+                  <Linkedin className="h-3.5 w-3.5 text-sky-300 fill-current" />
+                  <span>LinkedIn</span>
+                </Button>
+
                 <Link to={`/my-resume/${resumeId}/view`}>
                   <Button
                     variant="outline"
@@ -195,6 +221,7 @@ function EditResume() {
                   </Button>
                 </Link>
               </div>
+
             </div>
           </div>
         ) : null}
@@ -339,10 +366,26 @@ function EditResume() {
 
         {/* Global Template Selector Modal */}
         <TemplateSelectorModal open={openTemplateModal} onOpenChange={setOpenTemplateModal} />
+
+        {/* Direct Email Modal */}
+        <SendResumeEmailModal
+          open={sendEmailOpen}
+          onOpenChange={setSendEmailOpen}
+          resumeData={resumeInfo}
+          elementId="print-area"
+        />
+
+        {/* LinkedIn Modal */}
+        <ExportToLinkedInModal
+          open={linkedInModalOpen}
+          onOpenChange={setLinkedInModalOpen}
+          resume={resumeInfo}
+        />
       </div>
     </ResumeInfoContext.Provider>
   );
 }
+
 
 export default EditResume;
 

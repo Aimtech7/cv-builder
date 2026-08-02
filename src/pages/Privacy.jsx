@@ -50,7 +50,7 @@ export default function Privacy() {
           <section className="space-y-3">
             <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">3. How We Use Your Data</h2>
             <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Your data is utilized solely to deliver, improve, and secure our SaaS platform features, including generating tailored resume suggestions, calculating job alignment metrics, processing subscription billing, and preventing platform abuse.
+              Your data is utilized solely to deliver, improve, and secure our platform features, including generating tailored resume suggestions, calculating job alignment metrics, processing subscription billing, and preventing platform abuse.
             </p>
           </section>
 

@@ -54,7 +54,7 @@ export default function ReceiptModal({ payment, open, onClose }) {
               <span>Amount</span>
             </div>
             <div className="flex justify-between">
-              <span>{payment.description || `SaaS Plan Subscription (${payment.planId})`}</span>
+              <span>{payment.description || `Plan Subscription (${payment.planId})`}</span>
               <span className="font-semibold">{formatCurrency(payment.amount, payment.currency || "KES")}</span>
             </div>
           </div>

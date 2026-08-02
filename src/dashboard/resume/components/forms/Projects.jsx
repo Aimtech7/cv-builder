@@ -211,7 +211,7 @@ function Projects({ enabledNext, onAutosave }) {
                                 name="title"
                                 value={item.title}
                                 onChange={(e) => handleChange(index, e)}
-                                placeholder="e.g. AI Resume Builder SaaS"
+                                placeholder="e.g. AI Resume Builder"
                               />
                             </div>
 

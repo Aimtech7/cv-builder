@@ -112,7 +112,7 @@ export default function AdminSettings() {
           <Settings className="w-6 h-6 text-indigo-400" /> Platform System Settings & Feature Flags
         </h1>
         <p className="text-xs text-slate-400 mt-1">
-          Configure site metadata, announcement banners, maintenance modes, and toggle SaaS feature modules.
+          Configure site metadata, announcement banners, maintenance modes, and toggle feature modules.
         </p>
       </div>
 
@@ -215,7 +215,7 @@ export default function AdminSettings() {
               <Zap className="w-4 h-4 text-purple-400" /> Platform Feature Modules (Flags)
             </CardTitle>
             <CardDescription className="text-xs text-slate-400">
-              Instantly enable or disable major SaaS feature sets across the application.
+              Instantly enable or disable major feature sets across the application.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3 text-xs">

@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ResumeInfoContext } from '@/context/ResumeInfoContext';
-import { LoaderCircle, Upload, Image as ImageIcon, X, User, Crop } from 'lucide-react';
+import { LoaderCircle, Upload, Image as ImageIcon, X, User, Crop, Sparkles, Linkedin } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import GlobalApi from '../../../../../service/GlobalApi';
 import { toast } from 'sonner';
@@ -31,6 +31,69 @@ function PersonalDetail({ enabledNext, onAutosave }) {
   });
 
   const [loading, setLoading] = useState(false);
+  const [fetchingLinkedin, setFetchingLinkedin] = useState(false);
+
+  const handleFetchLinkedin = async () => {
+    if (!formData.linkedin || !formData.linkedin.trim()) {
+      toast.error('Please enter a public LinkedIn profile URL first.');
+      return;
+    }
+
+    setFetchingLinkedin(true);
+    try {
+      const res = await fetch('/api/ai/scrape-linkedin-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          url: formData.linkedin.trim(),
+        }),
+      });
+
+      const data = await res.json();
+      if (data.success && data.data) {
+        const parsed = data.data;
+
+        const updatedPersonal = {
+          ...formData,
+          firstName: parsed.firstName || formData.firstName,
+          lastName: parsed.lastName || formData.lastName,
+          jobTitle: parsed.jobTitle || formData.jobTitle,
+          city: parsed.city || formData.city,
+          country: parsed.country || formData.country,
+          phone: parsed.phone || formData.phone,
+          email: parsed.email || formData.email,
+          profilePhoto: parsed.userPhoto || parsed.profilePhoto || formData.profilePhoto,
+          userPhoto: parsed.userPhoto || parsed.profilePhoto || formData.profilePhoto,
+          linkedin: parsed.linkedin || formData.linkedin,
+        };
+
+        setFormData(updatedPersonal);
+
+        setResumeInfo((prev) => ({
+          ...prev,
+          ...updatedPersonal,
+          personalDetail: updatedPersonal,
+          summery: parsed.summery || parsed.summary || prev?.summery,
+          experience: parsed.experience && parsed.experience.length ? parsed.experience : prev?.experience,
+          education: parsed.education && parsed.education.length ? parsed.education : prev?.education,
+          skills: parsed.skills && parsed.skills.length ? parsed.skills : prev?.skills,
+          projects: parsed.projects && parsed.projects.length ? parsed.projects : prev?.projects,
+        }));
+
+        if (enabledNext) enabledNext(false);
+        if (onAutosave) onAutosave(updatedPersonal);
+
+        toast.success('Successfully imported and formatted career details from LinkedIn URL!');
+      } else {
+        throw new Error(data.error || 'Failed to fetch LinkedIn details.');
+      }
+    } catch (err) {
+      console.error('LinkedIn URL fetch error:', err);
+      toast.error(err.message || 'Failed to fetch profile details from LinkedIn.');
+    } finally {
+      setFetchingLinkedin(false);
+    }
+  };
 
   useEffect(() => {
     if (resumeInfo) {
@@ -340,13 +403,50 @@ function PersonalDetail({ enabledNext, onAutosave }) {
           />
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">LinkedIn URL</label>
-            <Input
-              name="linkedin"
-              value={formData.linkedin}
-              onChange={handleInputChange}
-              placeholder="https://linkedin.com/in/username"
-            />
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                LinkedIn Profile URL
+              </label>
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                onClick={handleFetchLinkedin}
+                disabled={fetchingLinkedin || !formData.linkedin?.trim()}
+                className="h-6 text-[11px] text-sky-600 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/50 gap-1 px-2"
+              >
+                {fetchingLinkedin ? (
+                  <LoaderCircle className="h-3 w-3 animate-spin text-sky-600" />
+                ) : (
+                  <Sparkles className="h-3 w-3 text-sky-600" />
+                )}
+                Fetch & Auto-Fill Profile
+              </Button>
+            </div>
+            <div className="flex gap-2">
+              <Input
+                name="linkedin"
+                value={formData.linkedin}
+                onChange={handleInputChange}
+                placeholder="https://linkedin.com/in/username"
+                className="text-xs"
+              />
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={handleFetchLinkedin}
+                disabled={fetchingLinkedin || !formData.linkedin?.trim()}
+                className="shrink-0 border-sky-200 hover:border-sky-300 dark:border-sky-800 text-sky-700 dark:text-sky-300 gap-1.5 text-xs"
+              >
+                {fetchingLinkedin ? (
+                  <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5 text-sky-600" />
+                )}
+                Import Career Data
+              </Button>
+            </div>
           </div>
 
           <div>

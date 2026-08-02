@@ -25,9 +25,12 @@ export const BillingApi = {
   /**
    * Get user subscription status from authoritative backend
    */
-  async getSubscription(userId = "default_user") {
+  async getSubscription(userId = "default_user", userEmail = "") {
     try {
-      const res = await fetch(`/api/billing/subscription?userId=${encodeURIComponent(userId)}`);
+      const params = new URLSearchParams();
+      if (userId) params.append("userId", userId);
+      if (userEmail) params.append("userEmail", userEmail);
+      const res = await fetch(`/api/billing/subscription?${params.toString()}`);
       if (res.ok) {
         const data = await res.json();
         if (data.success && data.subscription) return data.subscription;
