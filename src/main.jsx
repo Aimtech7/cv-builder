@@ -276,7 +276,6 @@ function AppRoot() {
         publishableKey={PUBLISHABLE_KEY}
         afterSignOutUrl="/"
         fallbackRedirectUrl="/dashboard"
-        forceRedirectUrl="/dashboard"
         signInFallbackRedirectUrl="/dashboard"
         signUpFallbackRedirectUrl="/dashboard"
       >

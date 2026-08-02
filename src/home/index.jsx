@@ -2,11 +2,13 @@ import Header from '@/components/custom/Header';
 import { Sparkles, Edit, Share2, Shield } from 'lucide-react';
 import React from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { useAuth } from '@clerk/react';
+import { useAuth, useUser } from '@clerk/react';
+import { isUserAdmin } from '@/lib/entitlements';
 import APP_CONFIG from '@/config/appConfig';
 
 function Home() {
   const { isLoaded, isSignedIn } = useAuth();
+  const { user } = useUser();
 
   if (!isLoaded) {
     return (
@@ -20,7 +22,8 @@ function Home() {
   }
 
   if (isSignedIn) {
-    return <Navigate to="/dashboard" replace />;
+    const isAdmin = isUserAdmin(user);
+    return <Navigate to={isAdmin ? "/admin" : "/dashboard"} replace />;
   }
 
   return (

@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SignUp, useUser, useAuth } from '@clerk/react';
 import { syncUserWithApp } from '@/lib/userSync';
+import { isUserAdmin } from '@/lib/entitlements';
 import { Sparkles } from 'lucide-react';
 import APP_CONFIG from '@/config/appConfig';
 
@@ -15,7 +16,8 @@ function SignUpPage() {
       if (user) {
         syncUserWithApp(user);
       }
-      navigate('/dashboard', { replace: true });
+      const isAdmin = isUserAdmin(user);
+      navigate(isAdmin ? '/admin' : '/dashboard', { replace: true });
     }
   }, [isLoaded, isSignedIn, user, navigate]);
 
@@ -29,6 +31,9 @@ function SignUpPage() {
       </div>
     );
   }
+
+  const isAdmin = isUserAdmin(user);
+  const redirectTarget = isAdmin ? '/admin' : '/dashboard';
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-center items-center px-4 py-12">
@@ -51,8 +56,8 @@ function SignUpPage() {
           routing="path"
           path="/auth/sign-up"
           signInUrl="/auth/sign-in"
-          forceRedirectUrl="/dashboard"
-          fallbackRedirectUrl="/dashboard"
+          fallbackRedirectUrl={redirectTarget}
+          signInFallbackRedirectUrl={redirectTarget}
         />
       </div>
     </div>
