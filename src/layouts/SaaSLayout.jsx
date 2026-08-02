@@ -14,6 +14,19 @@ import {
   ShieldCheck,
   Target,
   MessageSquare,
+  Search,
+  UserCheck,
+  Milestone,
+  Compass,
+  Globe,
+  Globe2,
+  Award,
+  TrendingUp,
+  FolderKanban,
+  FolderLock,
+  Share2,
+  Building2,
+  Layout,
 } from 'lucide-react';
 import { UserButton, useUser } from '@clerk/react';
 import APP_CONFIG from '@/config/appConfig';
@@ -29,26 +42,49 @@ function SaaSLayout() {
 
   const baseNavGroups = [
     {
-      group: 'RESUME',
+      group: 'CAREER PLATFORM',
       items: [
-        { label: 'My Resumes', path: '/dashboard/resumes', icon: FileText },
-        { label: 'Templates', path: '/dashboard/templates', icon: LayoutTemplate },
+        { label: 'Career Dashboard', path: '/dashboard/career', icon: Target },
+        { label: 'AI Job Search', path: '/dashboard/career/job-search', icon: Search },
+        { label: 'Recruiter Simulator', path: '/dashboard/career/recruiter-simulator', icon: UserCheck },
+        { label: 'Applications Tracker', path: '/dashboard/applications', icon: Briefcase },
+        { label: 'AI Tools', path: '/dashboard/ai-tools', icon: Sparkles },
       ],
     },
     {
-      group: 'CAREER',
+      group: 'RESUME & DOCUMENTS',
       items: [
-        { label: 'Career Dashboard', path: '/dashboard/career', icon: Target },
-        { label: 'Applications', path: '/dashboard/applications', icon: Briefcase },
+        { label: 'My Resumes', path: '/dashboard/resumes', icon: FileText },
+        { label: 'Document Center', path: '/dashboard/career/document-center', icon: FolderKanban },
         { label: 'Cover Letters', path: '/dashboard/cover-letters', icon: FileText },
+        { label: 'Template Marketplace', path: '/dashboard/career/template-marketplace', icon: Layout },
+        { label: 'Career Vault', path: '/dashboard/career/vault', icon: FolderLock },
+      ],
+    },
+    {
+      group: 'SKILLS & GROWTH',
+      items: [
+        { label: 'Career Timeline', path: '/dashboard/career/timeline', icon: Milestone },
+        { label: 'Skill Roadmaps', path: '/dashboard/career/skill-roadmaps', icon: Compass },
+        { label: 'Certifications', path: '/dashboard/career/certifications', icon: Award },
+        { label: 'Salary Intelligence', path: '/dashboard/career/salary', icon: TrendingUp },
         { label: 'Interview Prep', path: '/dashboard/interview-prep', icon: MessageSquare },
-        { label: 'AI Tools', path: '/dashboard/ai-tools', icon: Sparkles },
+      ],
+    },
+    {
+      group: 'GLOBAL & BRANDING',
+      items: [
+        { label: 'Freelancer Profile', path: '/dashboard/career/freelancer', icon: Globe },
+        { label: 'International Resume', path: '/dashboard/career/international', icon: Globe2 },
+        { label: 'Immigration Docs', path: '/dashboard/career/immigration-docs', icon: FileText },
+        { label: 'Personal Branding', path: '/dashboard/career/personal-branding', icon: Share2 },
+        { label: 'Company Insights', path: '/dashboard/career/company-insights', icon: Building2 },
       ],
     },
     {
       group: 'ACCOUNT',
       items: [
-        { label: 'Billing', path: '/dashboard/billing', icon: CreditCard },
+        { label: 'Billing & Plans', path: '/dashboard/billing', icon: CreditCard },
         { label: 'Settings', path: '/dashboard/settings', icon: Settings },
       ],
     },

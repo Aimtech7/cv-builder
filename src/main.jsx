@@ -38,6 +38,23 @@ import InterviewPrepDetail from './pages/career/InterviewPrepDetail.jsx';
 import ResumeMatchPage from './pages/career/ResumeMatchPage.jsx';
 import SkillGapPage from './pages/career/SkillGapPage.jsx';
 
+// Career Platform Expansion Pages
+import JobSearchPage from './pages/career/JobSearchPage.jsx';
+import RecruiterSimulatorPage from './pages/career/RecruiterSimulatorPage.jsx';
+import CareerTimelinePage from './pages/career/CareerTimelinePage.jsx';
+import SkillRoadmapsPage from './pages/career/SkillRoadmapsPage.jsx';
+import FreelancerProfilePage from './pages/career/FreelancerProfilePage.jsx';
+import InternationalAssistantPage from './pages/career/InternationalAssistantPage.jsx';
+import ImmigrationDocsPage from './pages/career/ImmigrationDocsPage.jsx';
+import CertificationManagerPage from './pages/career/CertificationManagerPage.jsx';
+import SalaryIntelligencePage from './pages/career/SalaryIntelligencePage.jsx';
+import DocumentCenterPage from './pages/career/DocumentCenterPage.jsx';
+import CareerVaultPage from './pages/career/CareerVaultPage.jsx';
+import PersonalBrandingPage from './pages/career/PersonalBrandingPage.jsx';
+import CompanyInsightsPage from './pages/career/CompanyInsightsPage.jsx';
+import TemplateMarketplacePage from './pages/career/TemplateMarketplacePage.jsx';
+import EmployerPortalPlaceholder from './pages/admin/EmployerPortalPlaceholder.jsx';
+
 // Phase 7 Admin Platform Pages
 import AdminGuard from './components/AdminGuard.jsx';
 import AdminLayout from './layouts/AdminLayout.jsx';
@@ -215,6 +232,22 @@ const router = createBrowserRouter([
         path: '/dashboard/settings',
         element: <Settings />,
       },
+      // Career Platform Expansion Routes
+      { path: '/dashboard/career/job-search', element: <JobSearchPage /> },
+      { path: '/dashboard/career/recruiter-simulator', element: <RecruiterSimulatorPage /> },
+      { path: '/dashboard/career/timeline', element: <CareerTimelinePage /> },
+      { path: '/dashboard/career/skill-roadmaps', element: <SkillRoadmapsPage /> },
+      { path: '/dashboard/career/freelancer', element: <FreelancerProfilePage /> },
+      { path: '/dashboard/career/international', element: <InternationalAssistantPage /> },
+      { path: '/dashboard/career/immigration-docs', element: <ImmigrationDocsPage /> },
+      { path: '/dashboard/career/certifications', element: <CertificationManagerPage /> },
+      { path: '/dashboard/career/salary', element: <SalaryIntelligencePage /> },
+      { path: '/dashboard/career/document-center', element: <DocumentCenterPage /> },
+      { path: '/dashboard/career/vault', element: <CareerVaultPage /> },
+      { path: '/dashboard/career/personal-branding', element: <PersonalBrandingPage /> },
+      { path: '/dashboard/career/company-insights', element: <CompanyInsightsPage /> },
+      { path: '/dashboard/career/template-marketplace', element: <TemplateMarketplacePage /> },
+      { path: '/dashboard/admin/employer-portal', element: <EmployerPortalPlaceholder /> },
     ],
   },
   {

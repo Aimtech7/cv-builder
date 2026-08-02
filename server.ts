@@ -977,6 +977,52 @@ app.get("/api/career/activities", (req, res) => {
   return res.json({ success: true, data: activities });
 });
 
+// Mobile App REST API Preparation Endpoints (JWT / Mobile Client Ready)
+app.get("/api/v1/mobile/status", (req, res) => {
+  return res.json({
+    success: true,
+    platform: "AimnexTech AI Career Platform Mobile API",
+    version: "v1.0.0",
+    status: "healthy",
+  });
+});
+
+app.get("/api/v1/mobile/applications", (req, res) => {
+  const userId = (req.query.userId as string) || "default_user";
+  const apps = getUserApplications(userId);
+  return res.json({ success: true, count: apps.length, data: apps });
+});
+
+app.post("/api/v1/mobile/applications", (req, res) => {
+  try {
+    const { userId, ...appData } = req.body;
+    const app = saveApplication(userId || "default_user", appData);
+    return res.json({ success: true, data: app });
+  } catch (err) {
+    return res.status(400).json({ success: false, error: err.message });
+  }
+});
+
+// Browser Extension Preparation Endpoints (One-Click Job Capture)
+app.post("/api/v1/extension/parse-job", async (req, res) => {
+  try {
+    const { pageTitle, pageUrl, jobText, userId } = req.body;
+    if (!jobText || !jobText.trim()) {
+      return res.status(400).json({ success: false, error: "Job text is required" });
+    }
+    const result = await AIService.analyzeJob(jobText, userId || "default_user");
+    return res.json({
+      success: true,
+      capturedFrom: pageUrl || "browser_extension",
+      title: pageTitle || "Captured Job",
+      analysis: result,
+    });
+  } catch (err) {
+    console.error("API /api/v1/extension/parse-job error:", err);
+    return res.status(500).json({ success: false, error: err.message || "Extension job capture failed" });
+  }
+});
+
 // Backward compatibility API route for existing forms
 app.post("/api/generate-ai-content", async (req, res) => {
   try {

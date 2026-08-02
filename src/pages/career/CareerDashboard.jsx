@@ -197,59 +197,90 @@ export default function CareerDashboard() {
 
           {/* Action Shortcut Banners */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Link to="/dashboard/applications" className="group">
-              <Card className="h-full hover:border-primary/50 transition-all cursor-pointer">
+            <Link to="/dashboard/career/job-search" className="group">
+              <Card className="h-full hover:border-primary/50 transition-all cursor-pointer bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-200/60">
                 <CardContent className="p-5 flex items-start gap-3">
-                  <div className="p-2.5 rounded-lg bg-primary/10 text-primary">
-                    <Briefcase className="w-5 h-5" />
+                  <div className="p-2.5 rounded-lg bg-emerald-500/10 text-emerald-600">
+                    <Search className="w-5 h-5" />
                   </div>
                   <div>
                     <h3 className="font-semibold text-sm group-hover:text-primary transition-colors flex items-center gap-1">
-                      Application Tracker <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      AI Job Search & Match <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
                     </h3>
                     <p className="text-xs text-muted-foreground mt-1">
-                      Kanban pipeline view for tracking status, deadlines, and requirements.
+                      Discover & match opportunities tailored for Teachers, Nurses, Accountants, Drivers & all professions.
                     </p>
                   </div>
                 </CardContent>
               </Card>
             </Link>
 
-            <Link to="/dashboard/cover-letters" className="group">
-              <Card className="h-full hover:border-primary/50 transition-all cursor-pointer">
+            <Link to="/dashboard/career/recruiter-simulator" className="group">
+              <Card className="h-full hover:border-primary/50 transition-all cursor-pointer bg-purple-50/40 dark:bg-purple-950/20 border-purple-200/60">
                 <CardContent className="p-5 flex items-start gap-3">
                   <div className="p-2.5 rounded-lg bg-purple-500/10 text-purple-600">
-                    <FileText className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-sm group-hover:text-primary transition-colors flex items-center gap-1">
-                      Cover Letter Builder <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </h3>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Draft grounded cover letters tailored to target job descriptions.
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-
-            <Link to="/dashboard/interview-prep" className="group">
-              <Card className="h-full hover:border-primary/50 transition-all cursor-pointer">
-                <CardContent className="p-5 flex items-start gap-3">
-                  <div className="p-2.5 rounded-lg bg-amber-500/10 text-amber-600">
                     <Sparkles className="w-5 h-5" />
                   </div>
                   <div>
                     <h3 className="font-semibold text-sm group-hover:text-primary transition-colors flex items-center gap-1">
-                      Interview Preparation <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      Recruiter Simulator <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
                     </h3>
                     <p className="text-xs text-muted-foreground mt-1">
-                      Practice STAR questions tailored to candidate resume and job roles.
+                      Audit your CV from an executive hiring director&apos;s perspective before submitting.
                     </p>
                   </div>
                 </CardContent>
               </Card>
             </Link>
+
+            <Link to="/dashboard/career/document-center" className="group">
+              <Card className="h-full hover:border-primary/50 transition-all cursor-pointer bg-blue-50/40 dark:bg-blue-950/20 border-blue-200/60">
+                <CardContent className="p-5 flex items-start gap-3">
+                  <div className="p-2.5 rounded-lg bg-blue-500/10 text-blue-600">
+                    <FileText className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-sm group-hover:text-primary transition-colors flex items-center gap-1">
+                      AI Document Center <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </h3>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Generate SOPs, Motivation Letters, References, Resignations & 12+ workplace docs.
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+          </div>
+
+          {/* Expanded Career Features Grid */}
+          <div className="space-y-3">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">All AI Career Suite Tools</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+              <Link to="/dashboard/career/timeline" className="p-3 border rounded-xl bg-card hover:border-primary transition-all flex flex-col items-center text-center gap-2">
+                <div className="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600"><TrendingUp className="w-4 h-4" /></div>
+                <span className="font-semibold">Career Timeline</span>
+              </Link>
+              <Link to="/dashboard/career/skill-roadmaps" className="p-3 border rounded-xl bg-card hover:border-primary transition-all flex flex-col items-center text-center gap-2">
+                <div className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-600"><Target className="w-4 h-4" /></div>
+                <span className="font-semibold">Skill Roadmaps</span>
+              </Link>
+              <Link to="/dashboard/career/freelancer" className="p-3 border rounded-xl bg-card hover:border-primary transition-all flex flex-col items-center text-center gap-2">
+                <div className="p-2 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-600"><Briefcase className="w-4 h-4" /></div>
+                <span className="font-semibold">Freelancer Bios</span>
+              </Link>
+              <Link to="/dashboard/career/international" className="p-3 border rounded-xl bg-card hover:border-primary transition-all flex flex-col items-center text-center gap-2">
+                <div className="p-2 rounded-lg bg-cyan-50 dark:bg-cyan-950 text-cyan-600"><Search className="w-4 h-4" /></div>
+                <span className="font-semibold">Global Resumes</span>
+              </Link>
+              <Link to="/dashboard/career/certifications" className="p-3 border rounded-xl bg-card hover:border-primary transition-all flex flex-col items-center text-center gap-2">
+                <div className="p-2 rounded-lg bg-amber-50 dark:bg-amber-950 text-amber-600"><Sparkles className="w-4 h-4" /></div>
+                <span className="font-semibold">Certifications</span>
+              </Link>
+              <Link to="/dashboard/career/salary" className="p-3 border rounded-xl bg-card hover:border-primary transition-all flex flex-col items-center text-center gap-2">
+                <div className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-600"><TrendingUp className="w-4 h-4" /></div>
+                <span className="font-semibold">Salary Market</span>
+              </Link>
+            </div>
           </div>
 
           {/* Applications List & Recent Activity Split */}
