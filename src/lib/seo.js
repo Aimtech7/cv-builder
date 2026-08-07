@@ -71,9 +71,13 @@ export function updateMetaTags({
  * Custom React Hook for SEO metadata management
  */
 import { useEffect } from 'react';
+import { useResumeSEO } from '@/hooks/useResumeSEO';
+
+export { useResumeSEO };
 
 export function useSEO({ title, description, image, url, type, keywords, author }) {
   useEffect(() => {
     updateMetaTags({ title, description, image, url, type, keywords, author });
   }, [title, description, image, url, type, keywords, author]);
 }
+

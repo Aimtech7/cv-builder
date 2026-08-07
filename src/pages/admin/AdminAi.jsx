@@ -37,10 +37,11 @@ export default function AdminAi() {
     try {
       const data = await AdminApi.getAiAnalytics(userEmail, userId);
       setAiData(data);
-      if (data?.planQuotas) {
-        setFreeQuota(data.planQuotas.FREE || 5);
-        setProQuota(data.planQuotas.PRO || 100);
-        setPremiumQuota(data.planQuotas.PREMIUM || 500);
+      if (data?.planQuotas || data?.quotas) {
+        const q = data.planQuotas || data.quotas;
+        setFreeQuota(q.FREE || 5);
+        setProQuota(q.PRO || 100);
+        setPremiumQuota(q.PREMIUM || 500);
       }
     } catch (err) {
       toast.error(err.message || "Failed to load AI analytics");
@@ -104,7 +105,9 @@ export default function AdminAi() {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-slate-100">{aiData?.totalRequests || 0}</div>
+            <div className="text-2xl font-bold text-slate-100">
+              {aiData?.totalRequests ?? aiData?.totals?.requests ?? 0}
+            </div>
             <p className="text-[11px] text-slate-400 mt-1">Across all user generations</p>
           </CardContent>
         </Card>
@@ -118,7 +121,7 @@ export default function AdminAi() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-slate-100">
-              {Number(aiData?.totalTokens || 0).toLocaleString()}
+              {Number(aiData?.totalTokens ?? aiData?.totals?.totalTokens ?? 0).toLocaleString()}
             </div>
             <p className="text-[11px] text-slate-400 mt-1">Prompt + Response token sum</p>
           </CardContent>
@@ -132,7 +135,9 @@ export default function AdminAi() {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-slate-100">${aiData?.estimatedCostUSD || "0.00"}</div>
+            <div className="text-2xl font-bold text-slate-100">
+              ${aiData?.estimatedCostUSD ?? aiData?.totals?.estimatedCostUSD ?? "0.00"}
+            </div>
             <p className="text-[11px] text-slate-400 mt-1">Gemini 2.5 Flash token rate calculation</p>
           </CardContent>
         </Card>
@@ -145,7 +150,9 @@ export default function AdminAi() {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-slate-100">KES {aiData?.estimatedCostKES || 0}</div>
+            <div className="text-2xl font-bold text-slate-100">
+              KES {aiData?.estimatedCostKES ?? aiData?.totals?.estimatedCostKES ?? 0}
+            </div>
             <p className="text-[11px] text-slate-400 mt-1">Converted at 1 USD = 130 KES</p>
           </CardContent>
         </Card>
@@ -161,15 +168,35 @@ export default function AdminAi() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            {aiData?.featureBreakdown &&
-              Object.entries(aiData.featureBreakdown).map(([feat, count]) => (
-                <div key={feat} className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
-                  <span className="font-semibold text-slate-300 capitalize">{feat.replace(/_/g, " ")}</span>
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-purple-400">{count} calls</span>
+            {Array.isArray(aiData?.featureBreakdown) ? (
+              aiData.featureBreakdown.map((item, idx) => (
+                <div key={item.feature || idx} className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
+                  <span className="font-semibold text-slate-300 capitalize">{item.feature}</span>
+                  <div className="flex items-center gap-3">
+                    <span className="font-bold text-purple-400">{item.requests} calls</span>
+                    {item.tokens && (
+                      <span className="text-[11px] text-slate-500">{Number(item.tokens).toLocaleString()} tokens</span>
+                    )}
                   </div>
                 </div>
-              ))}
+              ))
+            ) : aiData?.featureBreakdown && typeof aiData.featureBreakdown === "object" ? (
+              Object.entries(aiData.featureBreakdown).map(([feat, val]) => {
+                const requests = typeof val === "object" ? val.requests : val;
+                const tokens = typeof val === "object" ? val.tokens : null;
+                return (
+                  <div key={feat} className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
+                    <span className="font-semibold text-slate-300 capitalize">{feat.replace(/_/g, " ")}</span>
+                    <div className="flex items-center gap-3">
+                      <span className="font-bold text-purple-400">{requests} calls</span>
+                      {tokens && <span className="text-[11px] text-slate-500">{Number(tokens).toLocaleString()} tokens</span>}
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <p className="text-xs text-slate-500 py-2">No feature breakdown recorded yet.</p>
+            )}
           </CardContent>
         </Card>
 

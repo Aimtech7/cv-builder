@@ -122,48 +122,48 @@ export default function AdminOverview() {
         </Card>
 
         {/* Total Users Card */}
-        <Card className="bg-slate-900 border-slate-800">
+        <Card className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 transition-colors">
           <CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
-            <CardTitle className="text-xs font-semibold text-slate-400">Total Registered Users</CardTitle>
-            <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center">
+            <CardTitle className="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Registered Users</CardTitle>
+            <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-500 dark:text-blue-400 flex items-center justify-center">
               <Users className="w-4 h-4" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-slate-100">{kpis.totalUsers || 0}</div>
-            <p className="text-[11px] text-emerald-400 mt-1 flex items-center gap-1">
+            <div className="text-2xl font-bold text-slate-900 dark:text-slate-100">{kpis.totalUsers || 0}</div>
+            <p className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-1">
               +{kpis.newUsers7d || 0} new in last 7 days
             </p>
           </CardContent>
         </Card>
 
         {/* Active Subscribers Card */}
-        <Card className="bg-slate-900 border-slate-800">
+        <Card className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 transition-colors">
           <CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
-            <CardTitle className="text-xs font-semibold text-slate-400">Paid Subscribers (Pro/Premium)</CardTitle>
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+            <CardTitle className="text-xs font-semibold text-slate-500 dark:text-slate-400">Paid Subscribers (Pro/Premium)</CardTitle>
+            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 dark:text-emerald-400 flex items-center justify-center">
               <CreditCard className="w-4 h-4" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-slate-100">{kpis.activeSubscribers || 0}</div>
-            <p className="text-[11px] text-slate-400 mt-1">
+            <div className="text-2xl font-bold text-slate-900 dark:text-slate-100">{kpis.activeSubscribers || 0}</div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
               Pro: {kpis.proUsers || 0} • Premium: {kpis.premiumUsers || 0}
             </p>
           </CardContent>
         </Card>
 
         {/* AI Requests & Token Estimate Card */}
-        <Card className="bg-slate-900 border-slate-800">
+        <Card className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 transition-colors">
           <CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
-            <CardTitle className="text-xs font-semibold text-slate-400">AI Tokens & Cost</CardTitle>
-            <div className="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center">
+            <CardTitle className="text-xs font-semibold text-slate-500 dark:text-slate-400">AI Tokens & Cost</CardTitle>
+            <div className="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-500 dark:text-purple-400 flex items-center justify-center">
               <Sparkles className="w-4 h-4" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-slate-100">{kpis.totalAiRequests || 0} Requests</div>
-            <p className="text-[11px] text-slate-400 mt-1">
+            <div className="text-2xl font-bold text-slate-900 dark:text-slate-100">{kpis.totalAiRequests || 0} Requests</div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
               ~{Number(kpis.totalAiTokens || 0).toLocaleString()} tokens (Est. KES {kpis.estimatedAiCostKES || 0})
             </p>
           </CardContent>
@@ -226,7 +226,7 @@ export default function AdminOverview() {
 
             <div className="space-y-2">
               <div className="flex justify-between text-xs font-medium">
-                <span className="text-indigo-400">PRO Tier ({kpis.proUsers || 0}) — KES 1,299/mo</span>
+                <span className="text-indigo-400">PRO Tier ({kpis.proUsers || 0}) — KES 150/mo</span>
                 <span className="text-indigo-400">
                   {kpis.totalUsers ? Math.round(((kpis.proUsers || 0) / kpis.totalUsers) * 100) : 0}%
                 </span>
@@ -243,7 +243,7 @@ export default function AdminOverview() {
 
             <div className="space-y-2">
               <div className="flex justify-between text-xs font-medium">
-                <span className="text-amber-400">PREMIUM Tier ({kpis.premiumUsers || 0}) — KES 2,499/mo</span>
+                <span className="text-amber-400">PREMIUM Tier ({kpis.premiumUsers || 0}) — KES 300/mo</span>
                 <span className="text-amber-400">
                   {kpis.totalUsers ? Math.round(((kpis.premiumUsers || 0) / kpis.totalUsers) * 100) : 0}%
                 </span>

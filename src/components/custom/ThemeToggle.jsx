@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTheme } from 'next-themes';
 import { Sun, Moon, Laptop, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,29 @@ import {
 
 export function ThemeToggle({ className = '', variant = 'outline', size = 'sm', showLabel = false }) {
   const { theme, setTheme, resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const currentTheme = mounted ? resolvedTheme || theme : 'light';
+  const isDark = currentTheme === 'dark';
+
+  if (!mounted) {
+    return (
+      <Button
+        variant={variant}
+        size={showLabel ? 'sm' : 'icon'}
+        className={`relative rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 ${
+          showLabel ? 'px-3 py-1.5 h-9 gap-2' : 'h-9 w-9'
+        } ${className}`}
+        disabled
+      >
+        <Sun className="h-4 w-4 text-amber-500" />
+      </Button>
+    );
+  }
 
   return (
     <div className={`flex items-center gap-1 ${className}`}>
@@ -20,7 +43,7 @@ export function ThemeToggle({ className = '', variant = 'outline', size = 'sm', 
           <Button
             variant={variant}
             size={showLabel ? 'sm' : 'icon'}
-            className={`relative rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-all ${
+            className={`relative rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-all cursor-pointer ${
               showLabel ? 'px-3 py-1.5 h-9 gap-2' : 'h-9 w-9'
             }`}
             title={`Current theme: ${theme || 'system'}`}
@@ -29,7 +52,7 @@ export function ThemeToggle({ className = '', variant = 'outline', size = 'sm', 
             <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100 text-sky-400" />
             {showLabel && (
               <span className="text-xs font-semibold capitalize">
-                {resolvedTheme === 'dark' ? 'Dark' : 'Light'} Mode
+                {isDark ? 'Dark' : 'Light'} Mode
               </span>
             )}
             <span className="sr-only">Toggle theme</span>
@@ -41,7 +64,7 @@ export function ThemeToggle({ className = '', variant = 'outline', size = 'sm', 
           </div>
           <DropdownMenuSeparator className="my-1 border-slate-100 dark:border-slate-800" />
           <DropdownMenuItem
-            onClick={() => setTheme('light')}
+            onSelect={() => setTheme('light')}
             className={`flex items-center justify-between cursor-pointer text-xs rounded-lg px-2.5 py-1.5 transition-colors ${
               theme === 'light' ? 'bg-primary/10 text-primary font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
@@ -50,10 +73,10 @@ export function ThemeToggle({ className = '', variant = 'outline', size = 'sm', 
               <Sun className="h-4 w-4 text-amber-500" />
               <span>Light Mode</span>
             </div>
-            {theme === 'light' && <Check className="h-3.5 w-3.5 text-primary" />}
+            {(theme === 'light' || (!theme && resolvedTheme === 'light')) && <Check className="h-3.5 w-3.5 text-primary" />}
           </DropdownMenuItem>
           <DropdownMenuItem
-            onClick={() => setTheme('dark')}
+            onSelect={() => setTheme('dark')}
             className={`flex items-center justify-between cursor-pointer text-xs rounded-lg px-2.5 py-1.5 transition-colors ${
               theme === 'dark' ? 'bg-primary/10 text-primary font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
@@ -65,7 +88,7 @@ export function ThemeToggle({ className = '', variant = 'outline', size = 'sm', 
             {theme === 'dark' && <Check className="h-3.5 w-3.5 text-primary" />}
           </DropdownMenuItem>
           <DropdownMenuItem
-            onClick={() => setTheme('system')}
+            onSelect={() => setTheme('system')}
             className={`flex items-center justify-between cursor-pointer text-xs rounded-lg px-2.5 py-1.5 transition-colors ${
               theme === 'system' ? 'bg-primary/10 text-primary font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
@@ -83,3 +106,4 @@ export function ThemeToggle({ className = '', variant = 'outline', size = 'sm', 
 }
 
 export default ThemeToggle;
+

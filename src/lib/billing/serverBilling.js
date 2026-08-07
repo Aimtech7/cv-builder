@@ -34,10 +34,34 @@ function persistStore() {
 }
 
 /**
- * Paystack Provider Configuration
+ * Paystack Provider Configuration & Dynamic Variables
  */
-function getPaystackSecretKey() {
-  return process.env.PAYSTACK_SECRET_KEY || "";
+export function getPaystackSecretKey() {
+  return (process.env.PAYSTACK_SECRET_KEY || "").trim();
+}
+
+export function getPaystackPublicKey() {
+  return (process.env.VITE_PAYSTACK_PUBLIC_KEY || "").trim();
+}
+
+export function getPaystackWebhookSecret() {
+  return (process.env.PAYSTACK_WEBHOOK_SECRET || process.env.PAYSTACK_SECRET_KEY || "").trim();
+}
+
+export function getPaystackCurrency() {
+  return (process.env.PAYSTACK_CURRENCY || "KES").trim().toUpperCase();
+}
+
+export function getPaystackPlanCode(planId, billingInterval) {
+  const p = (planId || "").toLowerCase();
+  const i = (billingInterval || "monthly").toLowerCase();
+
+  if (p === "pro" && i === "monthly") return process.env.PAYSTACK_PLAN_PRO_MONTHLY || null;
+  if (p === "pro" && i === "yearly") return process.env.PAYSTACK_PLAN_PRO_YEARLY || null;
+  if (p === "premium" && i === "monthly") return process.env.PAYSTACK_PLAN_PREMIUM_MONTHLY || null;
+  if (p === "premium" && i === "yearly") return process.env.PAYSTACK_PLAN_PREMIUM_YEARLY || null;
+
+  return null;
 }
 
 /**
@@ -131,6 +155,8 @@ export async function initializeTransaction({ userId, userEmail, planId, billing
   const amountKES = billingInterval === "yearly" ? plan.priceYearly : plan.priceMonthly;
   const reference = `PAY_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
   const paystackSecret = getPaystackSecretKey();
+  const currency = getPaystackCurrency();
+  const planCode = getPaystackPlanCode(plan.id, billingInterval);
 
   // Store pending payment record
   const pendingPayment = {
@@ -143,7 +169,7 @@ export async function initializeTransaction({ userId, userEmail, planId, billing
     planId: plan.id,
     billingInterval,
     amount: amountKES,
-    currency: "KES",
+    currency,
     status: "PENDING",
     description: `Upgrade to ${plan.name} Plan (${billingInterval})`,
     paidAt: null,
@@ -157,30 +183,36 @@ export async function initializeTransaction({ userId, userEmail, planId, billing
   // If secret key exists, call official Paystack API
   if (paystackSecret && !paystackSecret.includes("dummy") && !paystackSecret.includes("test_placeholder")) {
     try {
+      const payloadBody = {
+        email: userEmail,
+        amount: amountKES * 100, // Paystack amount in lowest currency unit (kobo/cents)
+        currency,
+        reference,
+        metadata: {
+          userId,
+          planId: plan.id,
+          billingInterval,
+          custom_fields: [
+            {
+              display_name: "Plan",
+              variable_name: "plan",
+              value: plan.name,
+            },
+          ],
+        },
+      };
+
+      if (planCode) {
+        payloadBody.plan = planCode;
+      }
+
       const response = await fetch("https://api.paystack.co/transaction/initialize", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${paystackSecret}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          email: userEmail,
-          amount: amountKES * 100, // Paystack amount in KES cents (kobo equivalent)
-          currency: "KES",
-          reference,
-          metadata: {
-            userId,
-            planId: plan.id,
-            billingInterval,
-            custom_fields: [
-              {
-                display_name: "Plan",
-                variable_name: "plan",
-                value: plan.name,
-              },
-            ],
-          },
-        }),
+        body: JSON.stringify(payloadBody),
       });
 
       const data = await response.json();
@@ -368,7 +400,7 @@ export async function verifyTransaction({ reference, userId }) {
  * Handle Paystack Webhooks Idempotently
  */
 export async function processPaystackWebhook(rawBody, signatureHeader) {
-  const secret = getPaystackSecretKey();
+  const secret = getPaystackWebhookSecret();
 
   if (secret && signatureHeader) {
     const hash = crypto.createHmac("sha512", secret).update(rawBody).digest("hex");

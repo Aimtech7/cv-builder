@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { getPortfolioBySlug } from '@/lib/publicService';
-import { updateMetaTags } from '@/lib/seo';
+import { updateMetaTags, useResumeSEO } from '@/lib/seo';
 import { Button } from '@/components/ui/button';
 import {
   Briefcase,
@@ -35,44 +35,27 @@ export default function PortfolioView() {
     }
   }, [slug]);
 
-  useEffect(() => {
-    if (data?.resume) {
-      const { resume, config } = data;
-      const candidateName = `${resume.firstName || ''} ${resume.lastName || ''}`.trim() || 'Professional';
-      const jobTitle = resume.jobTitle || 'Portfolio';
-      const customTagline = config?.customTagline || resume.summery || '';
-
-      const pageTitle = `${candidateName} — ${jobTitle} | Personal Portfolio`;
-      const desc = customTagline || `Explore ${candidateName}'s projects, work experience, and developer portfolio.`;
-      const photo = resume.userPhoto || resume.userProfileImage || '';
-      const skillsStr = (resume.skills || []).map((s) => s.name || s).join(', ');
-
-      updateMetaTags({
-        title: pageTitle,
-        description: desc,
-        image: photo,
-        url: window.location.href,
-        type: 'website',
-        author: candidateName,
-        keywords: `${candidateName}, ${jobTitle}, developer portfolio, projects, software engineer${skillsStr ? `, ${skillsStr}` : ''}`,
-      });
-    }
-  }, [data]);
+  // Dynamically update page title, meta description, and schema for portfolio profile
+  useResumeSEO(data?.resume, {
+    isPortfolio: true,
+    templateId: data?.config?.templateId || data?.resume?.templateId,
+    customDescription: data?.config?.customTagline,
+  });
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white">
-        <Sparkles className="h-8 w-8 text-indigo-400 animate-spin" />
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white">
+        <Sparkles className="h-8 w-8 text-indigo-600 dark:text-indigo-400 animate-spin" />
       </div>
     );
   }
 
   if (!data) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white p-4">
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white p-4">
         <div className="text-center space-y-2">
           <h1 className="text-2xl font-bold">Portfolio Not Found</h1>
-          <p className="text-slate-400 text-sm">This portfolio URL is invalid or private.</p>
+          <p className="text-slate-600 dark:text-slate-400 text-sm">This portfolio URL is invalid or private.</p>
         </div>
       </div>
     );

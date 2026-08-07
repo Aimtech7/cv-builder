@@ -5,7 +5,7 @@ import {
   recordPublicView,
   recordPublicDownload,
 } from '@/lib/publicService';
-import { updateMetaTags } from '@/lib/seo';
+import { updateMetaTags, useResumeSEO } from '@/lib/seo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Lock, FileText, Download, AlertCircle, Eye, ShieldCheck, Mail } from 'lucide-react';
@@ -54,26 +54,10 @@ export default function PublicResumeView() {
     }
   }, [slug]);
 
-  useEffect(() => {
-    if (resumeData) {
-      const candidateName = `${resumeData.firstName || ''} ${resumeData.lastName || ''}`.trim() || 'Professional';
-      const jobTitle = resumeData.jobTitle || 'CV & Resume';
-      const pageTitle = `${candidateName} — ${jobTitle} | Official Resume`;
-      const desc = resumeData.summery || `View the official professional resume, skills, and experience of ${candidateName}.`;
-      const photo = resumeData.userPhoto || resumeData.userProfileImage || '';
-      const skillsStr = (resumeData.skills || []).map((s) => s.name || s).join(', ');
-
-      updateMetaTags({
-        title: pageTitle,
-        description: desc,
-        image: photo,
-        url: window.location.href,
-        type: 'profile',
-        author: candidateName,
-        keywords: `${candidateName}, ${jobTitle}, resume, CV, portfolio${skillsStr ? `, ${skillsStr}` : ''}`,
-      });
-    }
-  }, [resumeData]);
+  // Dynamically update page title, meta tags, and JSON-LD schema for search engines
+  useResumeSEO(resumeData, {
+    templateId: settings?.templateId || resumeData?.templateId || resumeData?.designSettings?.templateId,
+  });
 
   const handlePasswordSubmit = (e) => {
     e.preventDefault();

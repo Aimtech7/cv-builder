@@ -68,6 +68,16 @@ let adminStore = {
       message: "Welcome to AI CV Builder! Upgrade to Pro for unlimited AI tailored resumes.",
       type: "info", // "info" | "success" | "warning"
     },
+    paystack: {
+      secretKey: process.env.PAYSTACK_SECRET_KEY || "",
+      publicKey: process.env.VITE_PAYSTACK_PUBLIC_KEY || "",
+      webhookSecret: process.env.PAYSTACK_WEBHOOK_SECRET || "",
+      currency: process.env.PAYSTACK_CURRENCY || "KES",
+      planProMonthly: process.env.PAYSTACK_PLAN_PRO_MONTHLY || "",
+      planProYearly: process.env.PAYSTACK_PLAN_PRO_YEARLY || "",
+      planPremiumMonthly: process.env.PAYSTACK_PLAN_PREMIUM_MONTHLY || "",
+      planPremiumYearly: process.env.PAYSTACK_PLAN_PREMIUM_YEARLY || "",
+    },
   },
   featureFlags: {
     resumeBuilderEnabled: true,
@@ -382,7 +392,7 @@ export function getAdminSubscriptions({ search = "", plan = "ALL", status = "ALL
       planName: sub.planId.toUpperCase(),
       status: sub.status || "ACTIVE",
       billingInterval: sub.billingInterval || "monthly",
-      amount: sub.amount || (sub.planId === "pro" ? 1299 : sub.planId === "premium" ? 2499 : 0),
+      amount: sub.amount || (sub.planId === "pro" ? 150 : sub.planId === "premium" ? 300 : 0),
       currency: "KES",
       createdAt: sub.createdAt || u.createdAt,
       currentPeriodStart: sub.currentPeriodStart || u.createdAt,
@@ -434,7 +444,7 @@ export function adjustAdminUserSubscription(targetUserId, newPlanId, reason = ""
     planId: newPlanId.toLowerCase(),
     status: "ACTIVE",
     billingInterval: "monthly",
-    amount: newPlanId === "pro" ? 1299 : newPlanId === "premium" ? 2499 : 0,
+    amount: newPlanId === "pro" ? 150 : newPlanId === "premium" ? 300 : 0,
     currency: "KES",
     currentPeriodStart: new Date().toISOString(),
     currentPeriodEnd: new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString(),
@@ -483,7 +493,7 @@ export function getAdminPayments({ search = "", status = "ALL", page = 1, limit 
         userId: "usr_demo_101",
         userName: "John Candidate",
         userEmail: "john.candidate@example.com",
-        amount: 1299,
+        amount: 150,
         currency: "KES",
         planId: "pro",
         channel: "M-PESA",
@@ -496,7 +506,7 @@ export function getAdminPayments({ search = "", status = "ALL", page = 1, limit 
         userId: "usr_demo_102",
         userName: "Sarah Developer",
         userEmail: "sarah.dev@example.com",
-        amount: 2499,
+        amount: 300,
         currency: "KES",
         planId: "premium",
         channel: "Card",
@@ -603,6 +613,12 @@ export function getAdminAiAnalytics() {
   ];
 
   return {
+    totalRequests,
+    totalTokens,
+    estimatedCostKES: Math.round(costKES * 100) / 100,
+    estimatedCostUSD: Math.round(costUSD * 1000) / 1000,
+    planQuotas: adminStore.aiQuotas,
+    quotas: adminStore.aiQuotas,
     totals: {
       requests: totalRequests,
       inputTokens,
@@ -611,7 +627,6 @@ export function getAdminAiAnalytics() {
       estimatedCostKES: Math.round(costKES * 100) / 100,
       estimatedCostUSD: Math.round(costUSD * 1000) / 1000,
     },
-    quotas: adminStore.aiQuotas,
     featureBreakdown,
   };
 }
@@ -662,14 +677,40 @@ export function getAdminCareerAnalytics() {
  * System Settings & Feature Flags
  */
 export function getAdminSettings() {
+  const currentSettings = { ...adminStore.systemSettings };
+  
+  // Ensure paystack section is populated with live env fallback
+  currentSettings.paystack = {
+    secretKey: currentSettings.paystack?.secretKey || process.env.PAYSTACK_SECRET_KEY || "",
+    publicKey: currentSettings.paystack?.publicKey || process.env.VITE_PAYSTACK_PUBLIC_KEY || "",
+    webhookSecret: currentSettings.paystack?.webhookSecret || process.env.PAYSTACK_WEBHOOK_SECRET || "",
+    currency: currentSettings.paystack?.currency || process.env.PAYSTACK_CURRENCY || "KES",
+    planProMonthly: currentSettings.paystack?.planProMonthly || process.env.PAYSTACK_PLAN_PRO_MONTHLY || "",
+    planProYearly: currentSettings.paystack?.planProYearly || process.env.PAYSTACK_PLAN_PRO_YEARLY || "",
+    planPremiumMonthly: currentSettings.paystack?.planPremiumMonthly || process.env.PAYSTACK_PLAN_PREMIUM_MONTHLY || "",
+    planPremiumYearly: currentSettings.paystack?.planPremiumYearly || process.env.PAYSTACK_PLAN_PREMIUM_YEARLY || "",
+  };
+
   return {
-    settings: adminStore.systemSettings,
+    settings: currentSettings,
     featureFlags: adminStore.featureFlags,
     adminEmail: getAuthorizedAdminEmail(),
   };
 }
 
 export function updateAdminSettings(settingsUpdates, adminEmail) {
+  if (settingsUpdates.paystack) {
+    const ps = settingsUpdates.paystack;
+    if (ps.secretKey !== undefined) process.env.PAYSTACK_SECRET_KEY = ps.secretKey;
+    if (ps.publicKey !== undefined) process.env.VITE_PAYSTACK_PUBLIC_KEY = ps.publicKey;
+    if (ps.webhookSecret !== undefined) process.env.PAYSTACK_WEBHOOK_SECRET = ps.webhookSecret;
+    if (ps.currency !== undefined) process.env.PAYSTACK_CURRENCY = ps.currency;
+    if (ps.planProMonthly !== undefined) process.env.PAYSTACK_PLAN_PRO_MONTHLY = ps.planProMonthly;
+    if (ps.planProYearly !== undefined) process.env.PAYSTACK_PLAN_PRO_YEARLY = ps.planProYearly;
+    if (ps.planPremiumMonthly !== undefined) process.env.PAYSTACK_PLAN_PREMIUM_MONTHLY = ps.planPremiumMonthly;
+    if (ps.planPremiumYearly !== undefined) process.env.PAYSTACK_PLAN_PREMIUM_YEARLY = ps.planPremiumYearly;
+  }
+
   adminStore.systemSettings = {
     ...adminStore.systemSettings,
     ...settingsUpdates,

@@ -104,14 +104,14 @@ function Dashboard() {
       
       {/* Platform Administrator Notice Banner */}
       {user?.primaryEmailAddress?.emailAddress === 'austinemakwaka254@gmail.com' && (
-        <div className="bg-slate-900 border border-indigo-500/40 p-4 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-slate-100 shadow-lg">
+        <div className="bg-indigo-50/90 dark:bg-slate-900 border border-indigo-200 dark:border-indigo-500/40 p-4 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-slate-900 dark:text-slate-100 shadow-sm transition-colors">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-indigo-600 text-white font-bold text-xs shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs font-bold text-slate-100">Authorized Platform Administrator Account</p>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-xs font-bold text-slate-900 dark:text-slate-100">Authorized Platform Administrator Account</p>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400">
                 You are logged in as <strong>austinemakwaka254@gmail.com</strong>. Access user management, Paystack subscriptions, and system settings in the Admin Platform.
               </p>
             </div>

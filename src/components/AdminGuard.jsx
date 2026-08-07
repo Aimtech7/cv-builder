@@ -60,22 +60,22 @@ export default function AdminGuard({ children }) {
 
   if (!isLoaded || checking) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-900 text-white p-6">
-        <Loader2 className="w-8 h-8 text-indigo-400 animate-spin mb-3" />
-        <p className="text-sm font-medium text-slate-300">Verifying Platform Administrator Credentials...</p>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 p-6">
+        <Loader2 className="w-8 h-8 text-indigo-600 dark:text-indigo-400 animate-spin mb-3" />
+        <p className="text-sm font-medium text-slate-600 dark:text-slate-300">Verifying Platform Administrator Credentials...</p>
       </div>
     );
   }
 
   if (!authorized) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-950 text-slate-100 p-6 text-center">
-        <div className="max-w-md w-full bg-slate-900 border border-rose-900/50 p-6 rounded-2xl shadow-xl space-y-4">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 p-6 text-center">
+        <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/50 p-6 rounded-2xl shadow-xl space-y-4">
           <div className="w-12 h-12 bg-rose-500/10 text-rose-500 rounded-full flex items-center justify-center mx-auto">
             <ShieldAlert className="w-6 h-6" />
           </div>
-          <h2 className="text-xl font-bold text-slate-100">Access Restricted</h2>
-          <p className="text-xs text-slate-400">{errorMsg || "This area is strictly restricted to the platform administrator."}</p>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">Access Restricted</h2>
+          <p className="text-xs text-slate-600 dark:text-slate-400">{errorMsg || "This area is strictly restricted to the platform administrator."}</p>
           <p className="text-[11px] text-slate-500">Redirecting to your user dashboard...</p>
         </div>
       </div>
